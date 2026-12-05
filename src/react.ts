@@ -2,19 +2,21 @@ import { createElement, useEffect, useRef, type ComponentPropsWithoutRef, type R
 import { show, type Options } from './core';
 import type { Target } from './target';
 
-export function useLoadMask(target: Target, loading: boolean, options?: Options): void {
+export function useFrost(target: Target, loading: boolean, options?: Options): void {
   useEffect(() => {
     if (loading) return show(target, options);
   }, [target, loading, options]);
 }
 
-export interface LoadMaskProps extends ComponentPropsWithoutRef<'div'> {
+export interface FrostProps extends ComponentPropsWithoutRef<'div'> {
   loading: boolean;
   options?: Options;
 }
 
-export function LoadMask({ loading, options, ...props }: LoadMaskProps): ReactElement {
+export function Frost({ loading, options, ...props }: FrostProps): ReactElement {
   const ref = useRef<HTMLDivElement>(null);
-  useLoadMask(ref, loading, options);
+  useFrost(ref, loading, options);
   return createElement('div', { ...props, ref });
 }
+
+export { Frost as LoadMask, useFrost as useLoadMask, type FrostProps as LoadMaskProps };

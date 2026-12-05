@@ -1,7 +1,7 @@
-# LoadMask
+# Frost
 
-LoadMask is a dependency-free browser utility for showing an element or full-page
-loading overlay while work is in progress. One mask per element stays up until
+Frost is a dependency-free browser utility for showing an element or full-page
+frosted-glass overlay while work is in progress. One mask per element stays up until
 the last operation finishes, even if the requests complete out of order, fail,
 or get canceled. Use it directly with a promise or opt into a request adapter
 to avoid repeating cleanup code at each call site.
@@ -16,7 +16,7 @@ progress indicator or a single `isLoading` boolean isn't enough.
 | jQuery BlockUI | Blocking a page or element in a jQuery application. |
 | ng-block-ui | Application or element overlays in Angular. |
 | vue-loading-overlay | Declarative loading overlays in Vue. |
-| LoadMask | Per-target concurrency and opt-in request tracking across frameworks. |
+| Frost | Per-target concurrency and opt-in request tracking across frameworks. |
 
 ## Getting started
 
@@ -28,11 +28,11 @@ npm ci
 npm run build
 npm pack
 # From your application, use the actual path to the generated tarball:
-npm install ../loadmask/loadmask-0.1.0.tgz
+npm install ../frostjs/frostjs-0.1.0.tgz
 ```
 
 ```ts
-import { mask, show } from 'loadmask';
+import { mask, show } from 'frostjs';
 
 // Returns the same promise; its success, error, and cancellation still belong to you.
 const response = await mask('#results', fetch('/api/search'), {
@@ -51,9 +51,9 @@ try {
 ```
 
 Use a container that can host an overlay (not a void element such as an
-`<input>`). LoadMask sets `aria-busy`, makes child content inert, and adds an
+`<input>`). Frost sets `aria-busy`, makes child content inert, and adds an
 overlay to catch pointer input. A section with static positioning gets temporary
-relative positioning; LoadMask restores the styles and attributes it changed.
+relative positioning; Frost restores the styles and attributes it changed.
 For full-page masks, pass `'body'`, `document`, or literal `null`. An unresolved
 selector, empty framework ref, or `undefined` is a no-op.
 
@@ -62,22 +62,24 @@ selector, empty framework ref, or `undefined` is a no-op.
 No network APIs are modified on import. Install only the adapters your app
 needs. Install each once at app startup and call its uninstall function during
 teardown. Passing metadata opts in; it is never sent to the server.
+Fetch, XHR, and Axios accept `frost` or the legacy `loadmask` alias. If both
+are present, `frost` takes precedence.
 
 ### Fetch and XHR
 
 ```ts
-import { installFetch, installXHR } from 'loadmask';
+import { installFetch, installXHR } from 'frostjs';
 
 const uninstallFetch = installFetch();
 const uninstallXHR = installXHR();
 
 await fetch('/api/search', {
-  loadmask: { target: '#results', theme: 'dots', text: 'Searching…' },
+  frost: { target: '#results', theme: 'dots', text: 'Searching…' },
 });
 
 const xhr = new XMLHttpRequest();
 xhr.open('GET', '/api/search');
-xhr.loadmask = 'xpath://section[@id="results"]';
+xhr.frost = 'xpath://section[@id="results"]';
 xhr.send();
 ```
 
@@ -98,17 +100,17 @@ doesn't have an Axios request config attached.
 
 ```ts
 import axios from 'axios';
-import { installAxios, type RequestMask } from 'loadmask';
+import { installAxios, type RequestMask } from 'frostjs';
 
 declare module 'axios' {
   interface AxiosRequestConfig {
-    loadmask?: RequestMask;
+    frost?: RequestMask;
   }
 }
 
 const api = axios.create();
 const uninstallAxios = installAxios(api, axios.getAdapter);
-await api.get('/api/search', { loadmask: '#results' });
+await api.get('/api/search', { frost: '#results' });
 ```
 
 ### Angular
@@ -118,56 +120,56 @@ query parameter. Register either interceptor, not both.
 
 ```ts
 import { HttpContext, provideHttpClient, withInterceptors } from '@angular/common/http';
-import { LOADMASK, loadMaskInterceptor } from 'loadmask/angular';
+import { FROST, frostInterceptor } from 'frostjs/angular';
 
 // In application providers:
-provideHttpClient(withInterceptors([loadMaskInterceptor]));
+provideHttpClient(withInterceptors([frostInterceptor]));
 
 // In a component or service (results can be an ElementRef<HTMLElement>):
 this.http.get('/api/search', {
-  context: new HttpContext().set(LOADMASK, { target: this.results, theme: 'bar' }),
+  context: new HttpContext().set(FROST, { target: this.results, theme: 'bar' }),
 }).subscribe({ next: renderResults, error: reportError });
 ```
 
 For DI-based interceptors, register `{ provide: HTTP_INTERCEPTORS, useClass:
-LoadMaskInterceptor, multi: true }` with `provideHttpClient(withInterceptorsFromDi())`
+FrostInterceptor, multi: true }` with `provideHttpClient(withInterceptorsFromDi())`
 or in an existing module-based setup.
 
 ### React
 
 ```tsx
 import { useRef } from 'react';
-import { LoadMask, useLoadMask } from 'loadmask/react';
+import { Frost, useFrost } from 'frostjs/react';
 
 const options = { theme: 'dots', text: 'Loading…' } as const;
 
 function Results({ loading }: { loading: boolean }) {
   const ref = useRef<HTMLElement>(null);
-  useLoadMask(ref, loading, options);
+  useFrost(ref, loading, options);
   return <section ref={ref}>Search results</section>;
 }
 
 // Or render a wrapper div:
-// <LoadMask loading={loading} options={options}>Search results</LoadMask>
+// <Frost loading={loading} options={options}>Search results</Frost>
 ```
 
 Keep the options object stable to avoid restarting the effect on every render.
 
 ### Vue
 
-Use `vLoadmask` as a local directive in `<script setup>`, or register it
-globally with `app.directive('loadmask', vLoadmask)`.
+Use `vFrost` as a local directive in `<script setup>`, or register it
+globally with `app.directive('frost', vFrost)`.
 
 ```vue
 <script setup>
 import { ref } from 'vue'
-import { vLoadmask } from 'loadmask/vue'
+import { vFrost } from 'frostjs/vue'
 
 const loading = ref(false)
 </script>
 
 <template>
-  <section v-loadmask="{ loading, theme: 'pulse' }">Search results</section>
+  <section v-frost="{ loading, theme: 'pulse' }">Search results</section>
 </template>
 ```
 
@@ -213,9 +215,9 @@ shimmering placeholder lines.
 
 Styles are injected on first display by default and respect dark mode and
 reduced-motion preferences. To avoid inline style injection, import or serve
-`loadmask/loadmask.css` and call `configure({ injectStyles: false })`. Override
-`--loadmask-color`, `--loadmask-backdrop`, or `--loadmask-z-index` on the target
-or a parent.
+`frostjs/style.css` and call `configure({ injectStyles: false })`. Override
+`--frost-color`, `--frost-backdrop`, `--frost-blur`, or `--frost-z-index` on
+the target or a parent. Browsers without backdrop filters get a solid backdrop.
 
 ```ts
 const release = show('#results', {
@@ -236,16 +238,16 @@ Never use untrusted data as renderer HTML.
 
 - **Opt in to interception.** Importing the library does not change browser APIs.
   Use `mask(target, promise)` or a client-specific interceptor if you don't
-  want a global patch. LoadMask is UI, not a network security control.
-- **Metadata stays local.** Fetch strips `loadmask` from the options passed
-  downstream; Axios removes it from its config. XHR keeps it as a property of
+  want a global patch. Frost is UI, not a network security control.
+- **Metadata stays local.** Fetch strips `frost` and its legacy alias from the
+  options passed downstream; Axios removes both from its config. XHR keeps it as a property of
   the request object, and Angular uses `HttpContext`. No metadata is added to
   the URL, headers, or body, so it does not trigger a CORS preflight. The
   adapters do not read or rewrite request or response bodies. The core has no
   runtime dependencies.
 - **Global wrappers still share the page.** Fetch and XHR call the implementation
   installed when their adapter was enabled, including existing wrappers.
-  Uninstall restores the prior implementation if LoadMask is still outermost;
+  Uninstall restores the prior implementation if Frost is still outermost;
   otherwise it disables its own wrapper without overwriting a newer patch.
   Installation order matters, and code that saved the original function can
   bypass the wrapper. Install each adapter once.
@@ -253,7 +255,7 @@ Never use untrusted data as renderer HTML.
   `configure({ nonce: pageStyleNonce })` with the server-generated nonce
   permitted by the page's CSP. It is applied to the injected `<style>` element
   before insertion; styles are injected only once per document. Alternatively,
-  import `loadmask/loadmask.css` from a CSP-allowed source and use
+  import `frostjs/style.css` from a CSP-allowed source and use
   `configure({ injectStyles: false })`.
 - **Renderer trust.** Built-in text and accessible labels are treated as plain
   strings. HTML from custom renderers is inserted as-is, not sanitized. Never

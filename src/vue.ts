@@ -15,8 +15,10 @@ function sync(el: HTMLElement, value: Binding): void {
   }
 }
 
-export const vLoadmask: Directive<HTMLElement, Binding> = {
+export const vFrost: Directive<HTMLElement, Binding> = {
   mounted: (el, { value }) => sync(el, value),
   updated: (el, { value }) => sync(el, value),
   beforeUnmount: (el) => sync(el, false),
 };
+
+export { vFrost as vLoadmask };

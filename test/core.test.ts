@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clear, configure, hide, mask, resolveTarget, show } from '../src';
 
 let panel: HTMLDivElement;
-const overlay = () => panel.querySelector<HTMLElement>(':scope > .loadmask');
+const overlay = () => panel.querySelector<HTMLElement>(':scope > .frost');
 
 beforeEach(() => {
   panel = document.createElement('div');
@@ -32,12 +32,12 @@ describe('targets', () => {
 
   it('uses one full-page overlay for body, document and null', () => {
     const releases = ['body', document, null].map((target) => show(target));
-    expect(document.querySelectorAll('body > .loadmask--page')).toHaveLength(1);
+    expect(document.querySelectorAll('body > .frost--page')).toHaveLength(1);
     releases[0]();
     releases[1]();
-    expect(document.querySelector('body > .loadmask--page')).not.toBeNull();
+    expect(document.querySelector('body > .frost--page')).not.toBeNull();
     releases[2]();
-    expect(document.querySelector('body > .loadmask--page')).toBeNull();
+    expect(document.querySelector('body > .frost--page')).toBeNull();
   });
 });
 
@@ -48,7 +48,7 @@ describe('mask lifecycle', () => {
     const second = show('#panel');
     const mounted = overlay();
     expect(mounted).not.toBeNull();
-    expect(panel.querySelectorAll('.loadmask')).toHaveLength(1);
+    expect(panel.querySelectorAll('.frost')).toHaveLength(1);
     first();
     first();
     expect(overlay()).toBe(mounted);
@@ -152,7 +152,7 @@ describe('mask lifecycle', () => {
 
   it('renders a Material circular arc by default', () => {
     show(panel);
-    const indicator = overlay()?.querySelector('.loadmask__indicator--material-circular');
+    const indicator = overlay()?.querySelector('.frost__indicator--material-circular');
     expect(indicator?.getAttribute('aria-hidden')).toBe('true');
     expect(indicator?.querySelector('svg circle')?.namespaceURI).toBe('http://www.w3.org/2000/svg');
     expect(overlay()?.getAttribute('aria-label')).toBe('Loading');
@@ -160,11 +160,11 @@ describe('mask lifecycle', () => {
 
   it('renders the linear and skeleton indicators when selected', () => {
     const release = show(panel, { theme: 'material-linear', text: 'Connecting' });
-    expect(overlay()?.querySelector('.loadmask__indicator--material-linear')).not.toBeNull();
+    expect(overlay()?.querySelector('.frost__indicator--material-linear')).not.toBeNull();
     expect(overlay()?.textContent).toBe('Connecting');
     release();
     show(panel, { theme: 'skeleton' });
-    expect(overlay()?.querySelectorAll('.loadmask__indicator--skeleton > span')).toHaveLength(3);
+    expect(overlay()?.querySelectorAll('.frost__indicator--skeleton > span')).toHaveLength(3);
   });
 
   it('renders text and accessible labels as literal strings', () => {
@@ -201,7 +201,7 @@ describe('mask lifecycle', () => {
     configure({ theme: 'dots' });
     try {
       show(panel, { text: '<b>Waiting</b>' });
-      expect(overlay()?.querySelectorAll('.loadmask__indicator--dots span')).toHaveLength(3);
+      expect(overlay()?.querySelectorAll('.frost__indicator--dots span')).toHaveLength(3);
       expect(overlay()?.textContent).toBe('<b>Waiting</b>');
       hide(panel);
       const renderer = vi.fn(() => '<strong>Custom</strong>');

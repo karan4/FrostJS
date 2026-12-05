@@ -1,4 +1,4 @@
-import css from './loadmask.css?inline';
+import css from './style.css?inline';
 import { resolveTarget, type Target } from './target';
 
 export type Theme = 'material-circular' | 'material-linear' | 'skeleton' | 'spinner' | 'dots' | 'bar' | 'pulse';
@@ -65,7 +65,7 @@ function visible(el: HTMLElement): boolean {
 
 function createIndicator(doc: Document, theme: Theme): HTMLElement {
   const indicator = doc.createElement('span');
-  indicator.className = 'loadmask__indicator loadmask__indicator--' + theme;
+  indicator.className = 'frost__indicator frost__indicator--' + theme;
   indicator.setAttribute('aria-hidden', 'true');
 
   if (theme === 'material-circular') {
@@ -91,9 +91,9 @@ function mount(el: HTMLElement, options: Options): () => void {
   const fullPage = el === doc.body || el === doc.documentElement;
   const overlay = doc.createElement('div');
   overlay.className = [
-    'loadmask',
-    fullPage && 'loadmask--page',
-    'loadmask--' + (options.size ?? 'medium'),
+    'frost',
+    fullPage && 'frost--page',
+    'frost--' + (options.size ?? 'medium'),
     options.className,
   ].filter(Boolean).join(' ');
   overlay.setAttribute('role', 'status');

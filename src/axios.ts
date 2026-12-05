@@ -10,9 +10,10 @@ export function installAxios<C extends { adapter?: unknown }>(
   getAdapter: (adapter: C['adapter'], config: C) => (config: C) => PromiseLike<unknown>,
 ): () => void {
   const request = client.interceptors.request.use((config) => {
-    if (!('loadmask' in config)) return config;
-    const metadata = config as C & { loadmask?: RequestMask };
-    const target = metadata.loadmask;
+    if (!('frost' in config || 'loadmask' in config)) return config;
+    const metadata = config as C & { frost?: RequestMask; loadmask?: RequestMask };
+    const target = 'frost' in metadata ? metadata.frost : metadata.loadmask;
+    delete metadata.frost;
     delete metadata.loadmask;
     const selected = config.adapter;
     config.adapter = (dispatchConfig: C) => {

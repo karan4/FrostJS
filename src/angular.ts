@@ -7,10 +7,10 @@ import {
 import { defer, finalize } from 'rxjs';
 import { showRequest, type RequestMask } from './network';
 
-export const LOADMASK = new HttpContextToken<RequestMask>(() => undefined);
+export const FROST = new HttpContextToken<RequestMask>(() => undefined);
 
-export const loadMaskInterceptor: HttpInterceptorFn = (request, next) => {
-  const metadata = request.context.get(LOADMASK);
+export const frostInterceptor: HttpInterceptorFn = (request, next) => {
+  const metadata = request.context.get(FROST);
   if (metadata === undefined) return next(request);
   return defer(() => {
     const done = showRequest(metadata);
@@ -19,8 +19,10 @@ export const loadMaskInterceptor: HttpInterceptorFn = (request, next) => {
 };
 
 @Injectable()
-export class LoadMaskInterceptor implements HttpInterceptor {
+export class FrostInterceptor implements HttpInterceptor {
   intercept(...[request, next]: Parameters<HttpInterceptor['intercept']>) {
-    return loadMaskInterceptor(request, (req) => next.handle(req));
+    return frostInterceptor(request, (req) => next.handle(req));
   }
 }
+
+export { FROST as LOADMASK, FrostInterceptor as LoadMaskInterceptor, frostInterceptor as loadMaskInterceptor };

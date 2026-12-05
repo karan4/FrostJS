@@ -4,12 +4,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light">
-    <title>LoadMask · Overlay Playground</title>
+    <title>Frost · Overlay Playground</title>
     <link rel="stylesheet" href="./playground.css">
   </head>
   <body>
     <header class="nav">
-      <a class="brand" href="#top"><span aria-hidden="true">◈</span> LoadMask</a>
+      <a class="brand" href="#top"><span aria-hidden="true">❄</span> Frost</a>
       <span class="version">v0.1.0 <span aria-hidden="true">/</span> PLAYGROUND</span>
     </header>
     <main id="top">
@@ -17,13 +17,13 @@
         <div>
           <p class="kicker">Async UI / Framework agnostic</p>
           <h1>Loading states<br>that <em>stay in sync.</em></h1>
-          <p class="intro">Block a section or the whole page while work is pending.
+          <p class="intro">A frosted overlay blocks a section or the whole page while work is pending.
             One overlay stays in place until the last request settles.</p>
         </div>
         <aside class="snippet" aria-label="Usage example">
           <div class="snippet-title"><span aria-hidden="true">● ● ●</span> example.ts</div>
           <pre><code><b>await</b> <i>fetch</i>(<span>'/api/results'</span>, {
-  loadmask: {
+  frost: {
     target: <span>'#results'</span>,
     theme: <span>'dots'</span>,
     delay: <small>150</small>,

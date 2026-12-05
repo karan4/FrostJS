@@ -28,7 +28,7 @@ function log(message: string): void {
 async function request(route: string, title: string, target: string | null, options: Options) {
   log(title + ' started');
   try {
-    await transport.fetch(route, { loadmask: { target, ...options } });
+    await transport.fetch(route, { frost: { target, ...options } });
     log(title + ' finished');
   } catch (error) {
     log(error instanceof Error ? error.message + ' — mask released' : 'Request failed');
