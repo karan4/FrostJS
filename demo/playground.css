@@ -47,7 +47,7 @@ h1 em { color: #523cd3; font-style: normal; }
 .section-title { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; margin-bottom: 0.8rem; }
 h2 { font-size: 1.45rem; letter-spacing: -0.035em; }
 .tag { padding: 0.22rem 0.5rem; background: #e9e5ff; border-radius: 0.35rem; }
-.themes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.75rem; }
+.themes { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: 0.75rem; }
 .themes > div, .result, .activity { background: #fff; border: 1px solid #dedcf2; border-radius: 0.8rem; overflow: hidden; }
 .preview { min-height: 4rem; --loadmask-backdrop: #eeebff; }
 .themes p { font-size: 0.83rem; font-weight: 650; padding: 0.4rem; text-align: center; }
@@ -68,5 +68,4 @@ button.primary:hover { background: #422eb8; }
 @media (max-width: 650px) {
   .hero, .workspace { grid-template-columns: 1fr; }
   .hero { gap: 1rem; padding-top: 1.5rem; }
-  .themes { grid-template-columns: repeat(3, 1fr); }
 }

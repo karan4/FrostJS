@@ -1,7 +1,7 @@
 import css from './loadmask.css?inline';
 import { resolveTarget, type Target } from './target';
 
-export type Theme = 'spinner' | 'dots' | 'bar' | 'pulse' | 'squares';
+export type Theme = 'material-circular' | 'material-linear' | 'skeleton' | 'spinner' | 'dots' | 'bar' | 'pulse';
 export type Size = 'small' | 'medium' | 'large';
 
 export interface Options {
@@ -61,6 +61,29 @@ function visible(el: HTMLElement): boolean {
   return right > left && bottom > top;
 }
 
+function createIndicator(doc: Document, theme: Theme): HTMLElement {
+  const indicator = doc.createElement('span');
+  indicator.className = 'loadmask__indicator loadmask__indicator--' + theme;
+  indicator.setAttribute('aria-hidden', 'true');
+
+  if (theme === 'material-circular') {
+    const svgNamespace = 'http://www.w3.org/2000/svg';
+    const svg = doc.createElementNS(svgNamespace, 'svg');
+    svg.setAttribute('viewBox', '0 0 48 48');
+    const arc = doc.createElementNS(svgNamespace, 'circle');
+    arc.setAttribute('cx', '24');
+    arc.setAttribute('cy', '24');
+    arc.setAttribute('r', '20');
+    arc.setAttribute('pathLength', '100');
+    svg.append(arc);
+    indicator.append(svg);
+  } else if (theme === 'dots' || theme === 'skeleton') {
+    for (let i = 0; i < 3; i++) indicator.append(doc.createElement('span'));
+  }
+
+  return indicator;
+}
+
 function mount(el: HTMLElement, options: Options): () => void {
   const doc = el.ownerDocument;
   const fullPage = el === doc.body || el === doc.documentElement;
@@ -78,14 +101,7 @@ function mount(el: HTMLElement, options: Options): () => void {
   if (typeof custom === 'string') overlay.innerHTML = custom;
   else if (custom) overlay.append(custom);
   else {
-    const indicator = doc.createElement('span');
-    const theme = options.theme ?? 'spinner';
-    indicator.className = 'loadmask__indicator loadmask__indicator--' + theme;
-    indicator.setAttribute('aria-hidden', 'true');
-    for (let i = 0; i < (theme === 'squares' ? 4 : theme === 'dots' ? 3 : 0); i++) {
-      indicator.append(doc.createElement('span'));
-    }
-    overlay.append(indicator);
+    overlay.append(createIndicator(doc, options.theme ?? 'material-circular'));
     if (options.text) {
       const text = doc.createElement('span');
       text.textContent = options.text;

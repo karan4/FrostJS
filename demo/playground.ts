@@ -41,13 +41,13 @@ const actions: Record<string, () => void> = {
     void request('/slow', 'Request B', '#results', {});
   },
   single() {
-    void request('/slow', 'Section request', '#results', { text: 'Fetching results…' });
+    void request('/slow', 'Section request', '#results', { theme: 'skeleton', text: 'Fetching results…' });
   },
   page() {
-    void request('/slow', 'Full-page request', null, { theme: 'squares', text: 'Refreshing the page…' });
+    void request('/slow', 'Full-page request', null, { text: 'Refreshing the page…' });
   },
   error() {
-    void request('/error', 'Failing request', '#results', { theme: 'bar', text: 'Connecting…' });
+    void request('/error', 'Failing request', '#results', { theme: 'material-linear', text: 'Connecting…' });
   },
   custom() {
     void request('/slow', 'Custom mask request', '#results', {

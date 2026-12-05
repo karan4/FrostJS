@@ -189,7 +189,7 @@ acquisition.
 
 | Option | Meaning |
 | --- | --- |
-| `theme` | `spinner` (default), `dots`, `bar`, `pulse`, or `squares`. |
+| `theme` | `material-circular` (default), `material-linear`, `skeleton`, `spinner`, `dots`, `bar`, or `pulse`. |
 | `text`, `label` | Visible text and accessible label. If unset the accessible label is “Loading”. |
 | `size` | `small`, `medium` (default), or `large`. |
 | `minHeight` | Temporary minimum height for section targets, as pixels (number) or a CSS value. |
@@ -200,6 +200,10 @@ acquisition.
 | `className` | Extra CSS classes for the wrapper. |
 | `render` | Function returning a DOM element or trusted HTML string to replace built-in contents. |
 | `injectCss` | Set to `false` to supply your own CSS. Configure this before showing the first mask. |
+
+The Material circular indicator uses a growing and shrinking arc. The Material
+linear indicator runs along the top edge, and the skeleton shows three
+shimmering placeholder lines.
 
 Styles are injected on first display by default and respect dark mode and
 reduced-motion preferences. To avoid inline style injection, import or serve

@@ -150,6 +150,23 @@ describe('mask lifecycle', () => {
     expect(scroll).toHaveBeenCalledWith({ block: 'nearest', inline: 'nearest' });
   });
 
+  it('renders a Material circular arc by default', () => {
+    show(panel);
+    const indicator = overlay()?.querySelector('.loadmask__indicator--material-circular');
+    expect(indicator?.getAttribute('aria-hidden')).toBe('true');
+    expect(indicator?.querySelector('svg circle')?.namespaceURI).toBe('http://www.w3.org/2000/svg');
+    expect(overlay()?.getAttribute('aria-label')).toBe('Loading');
+  });
+
+  it('renders the linear and skeleton indicators when selected', () => {
+    const release = show(panel, { theme: 'material-linear', text: 'Connecting' });
+    expect(overlay()?.querySelector('.loadmask__indicator--material-linear')).not.toBeNull();
+    expect(overlay()?.textContent).toBe('Connecting');
+    release();
+    show(panel, { theme: 'skeleton' });
+    expect(overlay()?.querySelectorAll('.loadmask__indicator--skeleton > span')).toHaveLength(3);
+  });
+
   it('applies defaults, labels and custom renderers', () => {
     configure({ theme: 'dots' });
     try {
