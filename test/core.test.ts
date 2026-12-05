@@ -1,0 +1,170 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { clear, configure, hide, mask, resolveTarget, show } from '../src';
+
+let panel: HTMLDivElement;
+const overlay = () => panel.querySelector<HTMLElement>(':scope > .loadmask');
+
+beforeEach(() => {
+  panel = document.createElement('div');
+  panel.id = 'panel';
+  panel.innerHTML = '<button>Continue</button><span inert="keep">Locked</span>';
+  document.body.append(panel);
+});
+
+afterEach(() => {
+  clear(panel);
+  clear(null);
+  panel.remove();
+  vi.useRealTimers();
+});
+
+describe('targets', () => {
+  it('resolves selectors, XPath and nested framework refs', () => {
+    for (const target of [panel, '#panel', 'xpath://div[@id="panel"]',
+      { nativeElement: panel }, { current: panel }, { value: { $el: panel } }]) {
+      expect(resolveTarget(target)).toBe(panel);
+    }
+    expect(resolveTarget('xpath://text()')).toBeUndefined();
+    expect(resolveTarget('#')).toBeUndefined();
+    expect(resolveTarget({ current: null })).toBeUndefined();
+    expect(resolveTarget(undefined)).toBeUndefined();
+  });
+
+  it('uses one full-page overlay for body, document and null', () => {
+    const releases = ['body', document, null].map((target) => show(target));
+    expect(document.querySelectorAll('body > .loadmask--page')).toHaveLength(1);
+    releases[0]();
+    releases[1]();
+    expect(document.querySelector('body > .loadmask--page')).not.toBeNull();
+    releases[2]();
+    expect(document.querySelector('body > .loadmask--page')).toBeNull();
+  });
+});
+
+describe('mask lifecycle', () => {
+  it('counts each acquisition and makes cleanup idempotent', () => {
+    hide(panel);
+    const first = show(panel);
+    const second = show('#panel');
+    const mounted = overlay();
+    expect(mounted).not.toBeNull();
+    expect(panel.querySelectorAll('.loadmask')).toHaveLength(1);
+    first();
+    first();
+    expect(overlay()).toBe(mounted);
+    second();
+    expect(overlay()).toBeNull();
+  });
+
+  it('does not let callbacks from a cleared or timed-out mask release another', () => {
+    vi.useFakeTimers();
+    const first = show(panel);
+    clear(panel);
+    const second = show(panel, { timeout: 30 });
+    show(panel);
+    first();
+    expect(overlay()).not.toBeNull();
+    vi.advanceTimersByTime(30);
+    second();
+    expect(overlay()).not.toBeNull();
+    hide(panel);
+    expect(overlay()).toBeNull();
+  });
+
+  it('preserves promise identity and waits for concurrent success and failure', async () => {
+    let reject!: (error: Error) => void;
+    const failed = new Promise<void>((_, fail) => { reject = fail; });
+    const success = Promise.resolve('ok');
+    expect(mask(panel, success)).toBe(success);
+    expect(mask(panel, failed)).toBe(failed);
+    await success;
+    expect(overlay()).not.toBeNull();
+    reject(new Error('failed'));
+    await expect(failed).rejects.toThrow('failed');
+    expect(overlay()).toBeNull();
+  });
+
+  it('restores inline styles and ARIA, and keeps moved content accessible', async () => {
+    const original = 'color:red; min-height: 26px !important;';
+    panel.setAttribute('style', original);
+    panel.setAttribute('aria-busy', 'false');
+    const done = show(panel, { minHeight: 90 });
+    expect(panel.style.position).toBe('relative');
+    expect(panel.style.minHeight).toBe('90px');
+    expect(panel.getAttribute('aria-busy')).toBe('true');
+    const button = panel.querySelector('button')!;
+    expect(button.hasAttribute('inert')).toBe(true);
+    button.remove();
+    const added = document.createElement('input');
+    panel.append(added);
+    await Promise.resolve();
+    expect(button.hasAttribute('inert')).toBe(false);
+    expect(added.hasAttribute('inert')).toBe(true);
+    done();
+    expect(added.hasAttribute('inert')).toBe(false);
+    expect(panel.querySelector('span')?.getAttribute('inert')).toBe('keep');
+    expect(panel.getAttribute('style')).toBe(original);
+    expect(panel.getAttribute('aria-busy')).toBe('false');
+  });
+
+  it('does not override a non-static position or erase unrelated updates', () => {
+    panel.style.position = 'sticky';
+    const done = show(panel, { minHeight: 50 });
+    expect(panel.style.position).toBe('sticky');
+    panel.style.color = 'red';
+    done();
+    expect(panel.style.minHeight).toBe('');
+    expect(panel.style.color).toBe('red');
+  });
+
+  it('skips flickers and waits for minimum visible time', () => {
+    vi.useFakeTimers();
+    show(panel, { delay: 20 })();
+    vi.advanceTimersByTime(20);
+    expect(overlay()).toBeNull();
+    const done = show(panel, { delay: 20, minDuration: 50 });
+    vi.advanceTimersByTime(19);
+    expect(overlay()).toBeNull();
+    vi.advanceTimersByTime(1);
+    const mounted = overlay();
+    expect(mounted).not.toBeNull();
+    done();
+    vi.advanceTimersByTime(49);
+    expect(overlay()).toBe(mounted);
+    const finish = show(panel);
+    vi.advanceTimersByTime(1);
+    expect(overlay()).toBe(mounted);
+    finish();
+    expect(overlay()).toBeNull();
+  });
+
+  it('scrolls only when the target is outside the viewport', () => {
+    const scroll = vi.fn();
+    panel.scrollIntoView = scroll;
+    const rect = vi.spyOn(panel, 'getBoundingClientRect');
+    rect.mockReturnValue(new DOMRect(1, 1, 30, 30));
+    show(panel, { scrollIntoView: true })();
+    expect(scroll).not.toHaveBeenCalled();
+    rect.mockReturnValue(new DOMRect(1, window.innerHeight + 1, 30, 30));
+    show(panel, { scrollIntoView: true })();
+    expect(scroll).toHaveBeenCalledWith({ block: 'nearest', inline: 'nearest' });
+  });
+
+  it('applies defaults, labels and custom renderers', () => {
+    configure({ theme: 'dots' });
+    try {
+      show(panel, { text: '<b>Waiting</b>' });
+      expect(overlay()?.querySelectorAll('.loadmask__indicator--dots span')).toHaveLength(3);
+      expect(overlay()?.textContent).toBe('<b>Waiting</b>');
+      hide(panel);
+      const renderer = vi.fn(() => '<strong>Custom</strong>');
+      show(panel, { render: renderer, label: 'Syncing', className: 'custom' });
+      expect(renderer).toHaveBeenCalledWith(panel);
+      expect(overlay()?.querySelector('strong')?.textContent).toBe('Custom');
+      expect(overlay()?.getAttribute('aria-label')).toBe('Syncing');
+      expect(overlay()?.classList.contains('custom')).toBe(true);
+    } finally {
+      configure({ theme: undefined });
+    }
+  });
+});

@@ -1,0 +1,241 @@
+# LoadMask
+
+LoadMask is a dependency-free browser utility for showing an element or full-page
+loading overlay while work is in progress. One mask per element stays up until
+the last operation finishes, even if the requests complete out of order, fail,
+or get canceled. Use it directly with a promise or opt into a request adapter
+to avoid repeating cleanup code at each call site.
+
+It is useful when independent operations share a loading region and a global
+progress indicator or a single `isLoading` boolean isn't enough.
+
+| Alternative | When it fits |
+| --- | --- |
+| Pace.js | A page-level progress indicator that automatically tracks activity. |
+| NProgress | An explicitly controlled, top-of-page progress bar. |
+| jQuery BlockUI | Blocking a page or element in a jQuery application. |
+| ng-block-ui | Application or element overlays in Angular. |
+| vue-loading-overlay | Declarative loading overlays in Vue. |
+| LoadMask | Per-target concurrency and opt-in request tracking across frameworks. |
+
+## Getting started
+
+This repository is not published to npm yet. Build it and install the local
+tarball in your application:
+
+```sh
+npm ci
+npm run build
+npm pack
+# From your application, use the actual path to the generated tarball:
+npm install ../loadmask/loadmask-0.1.0.tgz
+```
+
+```ts
+import { mask, show } from 'loadmask';
+
+// Returns the same promise; its success, error, and cancellation still belong to you.
+const response = await mask('#results', fetch('/api/search'), {
+  text: 'Searching…',
+  delay: 150,
+  minDuration: 250,
+});
+
+// Manual usage, including non-network work:
+const release = show(document.querySelector<HTMLElement>('#editor') ?? undefined);
+try {
+  await saveDraft();
+} finally {
+  release();
+}
+```
+
+Use a container that can host an overlay (not a void element such as an
+`<input>`). LoadMask sets `aria-busy`, makes child content inert, and adds an
+overlay to catch pointer input. A section with static positioning gets temporary
+relative positioning; LoadMask restores the styles and attributes it changed.
+For full-page masks, pass `'body'`, `document`, or literal `null`. An unresolved
+selector, empty framework ref, or `undefined` is a no-op.
+
+## Opt-in request adapters
+
+No network APIs are modified on import. Install only the adapters your app
+needs. Install each once at app startup and call its uninstall function during
+teardown. Passing metadata opts in; it is never sent to the server.
+
+### Fetch and XHR
+
+```ts
+import { installFetch, installXHR } from 'loadmask';
+
+const uninstallFetch = installFetch();
+const uninstallXHR = installXHR();
+
+await fetch('/api/search', {
+  loadmask: { target: '#results', theme: 'dots', text: 'Searching…' },
+});
+
+const xhr = new XMLHttpRequest();
+xhr.open('GET', '/api/search');
+xhr.loadmask = 'xpath://section[@id="results"]';
+xhr.send();
+```
+
+Fetch tracks the fetch promise, which resolves once the response is available,
+not after a streamed body has been consumed. Use `mask(target, work())` instead
+if you also need to cover body parsing or downstream processing.
+
+### Axios
+
+Pass the public `axios.getAdapter` resolver (Axios 1.x with `getAdapter`). The
+request interceptor wraps only opted-in adapters and releases even if an error
+doesn't have an Axios request config attached.
+
+```ts
+import axios from 'axios';
+import { installAxios, type RequestMask } from 'loadmask';
+
+declare module 'axios' {
+  interface AxiosRequestConfig {
+    loadmask?: RequestMask;
+  }
+}
+
+const api = axios.create();
+const uninstallAxios = installAxios(api, axios.getAdapter);
+await api.get('/api/search', { loadmask: '#results' });
+```
+
+### Angular
+
+`HttpContext` is local request metadata: it doesn't travel as a header or a
+query parameter. Register either interceptor, not both.
+
+```ts
+import { HttpContext, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { LOADMASK, loadMaskInterceptor } from 'loadmask/angular';
+
+// In application providers:
+provideHttpClient(withInterceptors([loadMaskInterceptor]));
+
+// In a component or service (results can be an ElementRef<HTMLElement>):
+this.http.get('/api/search', {
+  context: new HttpContext().set(LOADMASK, { target: this.results, theme: 'bar' }),
+}).subscribe({ next: renderResults, error: reportError });
+```
+
+For DI-based interceptors, register `{ provide: HTTP_INTERCEPTORS, useClass:
+LoadMaskInterceptor, multi: true }` with `provideHttpClient(withInterceptorsFromDi())`
+or in an existing module-based setup.
+
+### React
+
+```tsx
+import { useRef } from 'react';
+import { LoadMask, useLoadMask } from 'loadmask/react';
+
+const options = { theme: 'dots', text: 'Loading…' } as const;
+
+function Results({ loading }: { loading: boolean }) {
+  const ref = useRef<HTMLElement>(null);
+  useLoadMask(ref, loading, options);
+  return <section ref={ref}>Search results</section>;
+}
+
+// Or render a wrapper div:
+// <LoadMask loading={loading} options={options}>Search results</LoadMask>
+```
+
+Keep the options object stable to avoid restarting the effect on every render.
+
+### Vue
+
+Use `vLoadmask` as a local directive in `<script setup>`, or register it
+globally with `app.directive('loadmask', vLoadmask)`.
+
+```vue
+<script setup>
+import { ref } from 'vue'
+import { vLoadmask } from 'loadmask/vue'
+
+const loading = ref(false)
+</script>
+
+<template>
+  <section v-loadmask="{ loading, theme: 'pulse' }">Search results</section>
+</template>
+```
+
+## API
+
+| Function | What it does |
+| --- | --- |
+| `show(target, options?)` | Acquires one mask reference; returns an idempotent release callback. |
+| `hide(target)` | Releases the oldest active reference. Prefer the callback when pairing with a specific operation. |
+| `clear(target)` | Force-clears every reference and timer immediately. Old release callbacks cannot affect a new mask. |
+| `mask(target, promise, options?)` | Acquires a mask until the promise settles and returns that same promise. |
+| `resolveTarget(target)` | Resolves independently of showing a mask. |
+| `configure(options)` | Merges defaults for subsequent calls; pass an option as `undefined` to reset it. |
+
+Targets may be an `HTMLElement`, a CSS selector, an XPath prefixed with
+`xpath:`, or a ref exposing `.nativeElement` (Angular), `.current` (React),
+`.value` or `.$el` (Vue). For manual control with a dynamic selector or ref,
+use the release callback returned by `show`; it remains tied to the original
+element even if the selector or ref changes.
+
+Options are optional. The first acquisition determines the overlay's
+appearance and display timing for its whole lifetime; `timeout` is per
+acquisition.
+
+| Option | Meaning |
+| --- | --- |
+| `theme` | `spinner` (default), `dots`, `bar`, `pulse`, or `squares`. |
+| `text`, `label` | Visible text and accessible label. If unset the accessible label is “Loading”. |
+| `size` | `small`, `medium` (default), or `large`. |
+| `minHeight` | Temporary minimum height for section targets, as pixels (number) or a CSS value. |
+| `delay` | Milliseconds to wait before showing. Work that finishes sooner won't flash a mask. |
+| `minDuration` | Minimum milliseconds the mask remains visible once shown. |
+| `timeout` | Safety timeout in milliseconds for this reference. Does not cancel the operation. |
+| `scrollIntoView` | Scrolls a section into view when it does not intersect the visible viewport or its scroll container. |
+| `className` | Extra CSS classes for the wrapper. |
+| `render` | Function returning a DOM element or trusted HTML string to replace built-in contents. |
+| `injectCss` | Set to `false` to supply your own CSS. Configure this before showing the first mask. |
+
+Styles are injected on first display by default and respect dark mode and
+reduced-motion preferences. To avoid inline style injection, import or serve
+`loadmask/loadmask.css` and call `configure({ injectCss: false })`. Override
+`--loadmask-color`, `--loadmask-backdrop`, or `--loadmask-z-index` on the target
+or a parent.
+
+```ts
+const release = show('#results', {
+  label: 'Preparing the report',
+  className: 'report-mask',
+  render: (target) => {
+    const message = target.ownerDocument.createElement('strong');
+    message.textContent = 'Preparing the report…';
+    return message;
+  },
+});
+```
+
+Prefer returning a DOM element and setting `textContent` for dynamic text.
+Never use untrusted data as renderer HTML.
+
+## Demo and development
+
+```sh
+npm ci
+npm run lint
+npm test
+npm run build
+npm run demo
+```
+
+Open `/demo/` at the local URL Vite prints. The demo uses a deterministic
+simulated transport, so success, failure, and concurrent completion don't
+depend on a public API.
+
+Future extensions could include lifecycle hooks for analytics or logging and
+determinate progress when the caller can measure it. Error UI, retries, and
+response parsing belong to the application rather than the mask lifecycle.

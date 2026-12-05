@@ -1,0 +1,64 @@
+{
+  "name": "loadmask",
+  "version": "0.1.0",
+  "description": "Element and full-page loading overlays that follow async work.",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+      "require": { "types": "./dist/index.d.cts", "default": "./dist/index.cjs" }
+    },
+    "./angular": {
+      "import": { "types": "./dist/angular.d.ts", "default": "./dist/angular.js" },
+      "require": { "types": "./dist/angular.d.cts", "default": "./dist/angular.cjs" }
+    },
+    "./react": {
+      "import": { "types": "./dist/react.d.ts", "default": "./dist/react.js" },
+      "require": { "types": "./dist/react.d.cts", "default": "./dist/react.cjs" }
+    },
+    "./vue": {
+      "import": { "types": "./dist/vue.d.ts", "default": "./dist/vue.js" },
+      "require": { "types": "./dist/vue.d.cts", "default": "./dist/vue.cjs" }
+    },
+    "./loadmask.css": "./dist/loadmask.css"
+  },
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsup && cp src/loadmask.css dist/loadmask.css",
+    "lint": "tsc --noEmit",
+    "test": "vitest run",
+    "demo": "vite"
+  },
+  "peerDependencies": {
+    "@angular/common": ">=17",
+    "@angular/core": ">=17",
+    "react": ">=18",
+    "rxjs": ">=7",
+    "vue": ">=3"
+  },
+  "peerDependenciesMeta": {
+    "@angular/common": { "optional": true },
+    "@angular/core": { "optional": true },
+    "react": { "optional": true },
+    "rxjs": { "optional": true },
+    "vue": { "optional": true }
+  },
+  "devDependencies": {
+    "@angular/common": "^20.0.0",
+    "@angular/compiler": "^20.0.0",
+    "@angular/core": "^20.0.0",
+    "@types/react": "^19.0.0",
+    "jsdom": "^26.0.0",
+    "react": "^19.0.0",
+    "rxjs": "^7.8.0",
+    "tsup": "^8.5.0",
+    "typescript": "~5.8.3",
+    "vite": "^6.4.0",
+    "vitest": "^3.2.0",
+    "vue": "^3.5.0"
+  }
+}

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>LoadMask · Overlay Playground</title>
+    <link rel="stylesheet" href="./playground.css">
+  </head>
+  <body>
+    <header class="nav">
+      <a class="brand" href="#top"><span aria-hidden="true">◈</span> LoadMask</a>
+      <span class="version">v0.1.0 <span aria-hidden="true">/</span> PLAYGROUND</span>
+    </header>
+    <main id="top">
+      <section class="hero">
+        <div>
+          <p class="kicker">Async UI / Framework agnostic</p>
+          <h1>Loading states<br>that <em>stay in sync.</em></h1>
+          <p class="intro">Block a section or the whole page while work is pending.
+            One overlay stays in place until the last request settles.</p>
+        </div>
+        <aside class="snippet" aria-label="Usage example">
+          <div class="snippet-title"><span aria-hidden="true">● ● ●</span> example.ts</div>
+          <pre><code><b>await</b> <i>fetch</i>(<span>'/api/results'</span>, {
+  loadmask: {
+    target: <span>'#results'</span>,
+    theme: <span>'dots'</span>,
+    delay: <small>150</small>,
+  }
+});</code></pre>
+        </aside>
+      </section>
+      <section aria-labelledby="themes">
+        <div class="section-title">
+          <h2 id="themes">Built-in indicators</h2>
+          <span class="tag">05 THEMES</span>
+        </div>
+        <div class="themes">
+          <div><div class="preview" data-theme="spinner"></div><p>Spinner</p></div>
+          <div><div class="preview" data-theme="dots"></div><p>Dots</p></div>
+          <div><div class="preview" data-theme="bar"></div><p>Bar</p></div>
+          <div><div class="preview" data-theme="pulse"></div><p>Pulse</p></div>
+          <div><div class="preview" data-theme="squares"></div><p>Squares</p></div>
+        </div>
+      </section>
+      <section class="workbench" aria-labelledby="workbench">
+        <div class="section-title">
+          <h2 id="workbench">Request workbench</h2>
+          <span class="tag">SIMULATED NETWORK</span>
+        </div>
+        <div class="controls" aria-label="Demo actions">
+          <button type="button" class="primary" data-action="parallel">Run two requests</button>
+          <button type="button" data-action="single">Mask section</button>
+          <button type="button" data-action="page">Mask full page</button>
+          <button type="button" data-action="error">Simulate error</button>
+          <button type="button" data-action="custom">Custom renderer</button>
+          <button type="button" data-action="scroll">Scroll to mask</button>
+        </div>
+        <div class="workspace">
+          <div class="result" id="results">
+            <p class="kicker">Section target</p>
+            <h3>Search results</h3>
+            <p>Only this card is blocked during section requests.</p>
+          </div>
+          <div class="activity">
+            <p class="kicker">Request lifecycle</p>
+            <ol id="activity" role="log" aria-live="polite"><li>Ready to run a request.</li></ol>
+          </div>
+        </div>
+      </section>
+      <section id="scroll-target" class="result scroll-target">
+        <p class="kicker">Scroll target</p>
+        <h2>Below the fold</h2>
+        <p>The scroll action brings this off-screen section into view before showing its mask.</p>
+        <a href="#workbench">Back to the workbench ↑</a>
+      </section>
+    </main>
+    <script type="module" src="./playground.ts"></script>
+  </body>
+</html>

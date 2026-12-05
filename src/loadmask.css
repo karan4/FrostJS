@@ -1,0 +1,103 @@
+.loadmask {
+  --loadmask-unit: 2.25rem;
+  position: absolute;
+  inset: 0;
+  z-index: var(--loadmask-z-index, 1000);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 0.75rem;
+  background: var(--loadmask-backdrop, rgb(250 251 255 / 94%));
+  color: var(--loadmask-color, #3431a6);
+  font: 600 0.875rem/1.4 system-ui, sans-serif;
+  cursor: progress;
+  touch-action: none;
+}
+.loadmask--page { position: fixed; }
+.loadmask--small { --loadmask-unit: 1.5rem; }
+.loadmask--large { --loadmask-unit: 3.25rem; }
+.loadmask__indicator {
+  box-sizing: border-box;
+  display: block;
+  width: var(--loadmask-unit);
+  height: var(--loadmask-unit);
+}
+.loadmask__indicator--spinner {
+  border: 0.2rem solid;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: loadmask-spin 0.8s linear infinite;
+}
+.loadmask__indicator--dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--loadmask-unit) / 6);
+}
+.loadmask__indicator--dots > span {
+  flex: 0 0 25%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: currentColor;
+  animation: loadmask-pulse 0.9s ease-in-out infinite alternate;
+}
+.loadmask__indicator--dots > span:nth-child(2) { animation-delay: 0.15s; }
+.loadmask__indicator--dots > span:nth-child(3) { animation-delay: 0.3s; }
+.loadmask__indicator--bar {
+  width: calc(var(--loadmask-unit) * 2.5);
+  height: 0.35rem;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: color-mix(in srgb, currentColor 18%, transparent);
+}
+.loadmask__indicator--bar::before {
+  content: "";
+  display: block;
+  height: 100%;
+  width: 45%;
+  border-radius: inherit;
+  background: currentColor;
+  animation: loadmask-slide 0.95s ease-in-out infinite alternate;
+}
+.loadmask__indicator--pulse {
+  border-radius: 50%;
+  background: currentColor;
+  animation: loadmask-pulse 0.85s ease-in-out infinite alternate;
+}
+.loadmask__indicator--squares {
+  display: grid;
+  grid-template: 1fr 1fr / 1fr 1fr;
+  overflow: hidden;
+  transform-origin: bottom left;
+  animation: loadmask-shrink 1s linear infinite;
+}
+.loadmask__indicator--squares > span { background: currentColor; }
+.loadmask__indicator--squares > span:nth-child(1) {
+  animation: loadmask-drop-top 1s linear infinite;
+}
+.loadmask__indicator--squares > span:nth-child(2) {
+  animation: loadmask-drop-last 1s linear infinite;
+}
+.loadmask__indicator--squares > span:nth-child(4) {
+  animation: loadmask-drop-first 1s linear infinite;
+}
+@keyframes loadmask-spin { to { transform: rotate(1turn); } }
+@keyframes loadmask-pulse { from { opacity: 0.4; transform: scale(0.65); } }
+@keyframes loadmask-slide { to { transform: translateX(122%); } }
+@keyframes loadmask-shrink { 90% { transform: scale(1); } to { transform: scale(0.5); } }
+@keyframes loadmask-drop-first { from { transform: translateY(-250%); } 25% { transform: none; } }
+@keyframes loadmask-drop-top { from { transform: translateY(-250%); } 50% { transform: none; } }
+@keyframes loadmask-drop-last { from { transform: translateY(-250%); } 75% { transform: none; } }
+@media (prefers-color-scheme: dark) {
+  .loadmask {
+    background: var(--loadmask-backdrop, rgb(21 22 39 / 94%));
+    color: var(--loadmask-color, #c5c3ff);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loadmask__indicator,
+  .loadmask__indicator > span,
+  .loadmask__indicator::before { animation: none; }
+  .loadmask__indicator--squares { gap: 2px; }
+}
