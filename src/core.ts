@@ -16,6 +16,8 @@ export interface Options {
   render?: (target: HTMLElement) => HTMLElement | string;
   className?: string;
   timeout?: number;
+  nonce?: string;
+  injectStyles?: boolean;
   injectCss?: boolean;
 }
 
@@ -109,8 +111,9 @@ function mount(el: HTMLElement, options: Options): () => void {
     }
   }
 
-  if (options.injectCss !== false && !styles.has(doc)) {
+  if ((options.injectStyles ?? options.injectCss) !== false && !styles.has(doc)) {
     const style = doc.createElement('style');
+    if (options.nonce !== undefined) style.nonce = options.nonce;
     style.textContent = css;
     doc.head.append(style);
     styles.add(doc);

@@ -85,6 +85,11 @@ Fetch tracks the fetch promise, which resolves once the response is available,
 not after a streamed body has been consumed. Use `mask(target, work())` instead
 if you also need to cover body parsing or downstream processing.
 
+Use `installXHR()` for clients that actually use XMLHttpRequest. It wraps
+`XMLHttpRequest.prototype.send`, not the constructor. Fetch is a separate browser
+API and does not go through XHR. Axios and Angular can use either transport,
+depending on configuration; their own adapters avoid patching browser globals.
+
 ### Axios
 
 Pass the public `axios.getAdapter` resolver (Axios 1.x with `getAdapter`). The
@@ -199,7 +204,8 @@ acquisition.
 | `scrollIntoView` | Scrolls a section into view when it does not intersect the visible viewport or its scroll container. |
 | `className` | Extra CSS classes for the wrapper. |
 | `render` | Function returning a DOM element or trusted HTML string to replace built-in contents. |
-| `injectCss` | Set to `false` to supply your own CSS. Configure this before showing the first mask. |
+| `injectStyles` | Set to `false` to supply your own CSS. Configure this before showing the first mask. Takes precedence over the older `injectCss` option. |
+| `nonce` | CSP nonce for the injected stylesheet. Set it before the first mask appears. |
 
 The Material circular indicator uses a growing and shrinking arc. The Material
 linear indicator runs along the top edge, and the skeleton shows three
@@ -207,7 +213,7 @@ shimmering placeholder lines.
 
 Styles are injected on first display by default and respect dark mode and
 reduced-motion preferences. To avoid inline style injection, import or serve
-`loadmask/loadmask.css` and call `configure({ injectCss: false })`. Override
+`loadmask/loadmask.css` and call `configure({ injectStyles: false })`. Override
 `--loadmask-color`, `--loadmask-backdrop`, or `--loadmask-z-index` on the target
 or a parent.
 
@@ -225,6 +231,34 @@ const release = show('#results', {
 
 Prefer returning a DOM element and setting `textContent` for dynamic text.
 Never use untrusted data as renderer HTML.
+
+## Security
+
+- **Opt in to interception.** Importing the library does not change browser APIs.
+  Use `mask(target, promise)` or a client-specific interceptor if you don't
+  want a global patch. LoadMask is UI, not a network security control.
+- **Metadata stays local.** Fetch strips `loadmask` from the options passed
+  downstream; Axios removes it from its config. XHR keeps it as a property of
+  the request object, and Angular uses `HttpContext`. No metadata is added to
+  the URL, headers, or body, so it does not trigger a CORS preflight. The
+  adapters do not read or rewrite request or response bodies. The core has no
+  runtime dependencies.
+- **Global wrappers still share the page.** Fetch and XHR call the implementation
+  installed when their adapter was enabled, including existing wrappers.
+  Uninstall restores the prior implementation if LoadMask is still outermost;
+  otherwise it disables its own wrapper without overwriting a newer patch.
+  Installation order matters, and code that saved the original function can
+  bypass the wrapper. Install each adapter once.
+- **Content Security Policy.** Before the first mask, use
+  `configure({ nonce: pageStyleNonce })` with the server-generated nonce
+  permitted by the page's CSP. It is applied to the injected `<style>` element
+  before insertion; styles are injected only once per document. Alternatively,
+  import `loadmask/loadmask.css` from a CSP-allowed source and use
+  `configure({ injectStyles: false })`.
+- **Renderer trust.** Built-in text and accessible labels are treated as plain
+  strings. HTML from custom renderers is inserted as-is, not sanitized. Never
+  pass user input or network content as renderer HTML. For dynamic text or under
+  Trusted Types enforcement, return a DOM element and use `textContent`.
 
 ## Demo and development
 

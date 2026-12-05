@@ -167,6 +167,36 @@ describe('mask lifecycle', () => {
     expect(overlay()?.querySelectorAll('.loadmask__indicator--skeleton > span')).toHaveLength(3);
   });
 
+  it('renders text and accessible labels as literal strings', () => {
+    const text = '<b>Waiting</b>';
+    const label = 'Waiting "now" <span>';
+    show(panel, { text, label });
+    expect(overlay()?.textContent).toBe(text);
+    expect(overlay()?.querySelector('b')).toBeNull();
+    expect(overlay()?.getAttribute('aria-label')).toBe(label);
+  });
+
+  it('supports disabling style injection and setting a nonce in a fresh document', () => {
+    const frame = document.body.appendChild(document.createElement('iframe'));
+    const doc = frame.contentDocument!;
+    try {
+      configure({ nonce: 'test-nonce', injectStyles: false });
+      show(doc)();
+      expect(doc.head.querySelector('style')).toBeNull();
+
+      configure({ injectStyles: true });
+      show(doc)();
+      show(doc)();
+      const styles = doc.head.querySelectorAll('style');
+      expect(styles).toHaveLength(1);
+      expect(styles[0].nonce).toBe('test-nonce');
+    } finally {
+      clear(doc);
+      frame.remove();
+      configure({ nonce: undefined, injectStyles: undefined });
+    }
+  });
+
   it('applies defaults, labels and custom renderers', () => {
     configure({ theme: 'dots' });
     try {
