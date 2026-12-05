@@ -20,8 +20,8 @@ progress indicator or a single `isLoading` boolean isn't enough.
 
 ## Getting started
 
-This repository is not published to npm yet. Build it and install the local
-tarball in your application:
+This repository is not published to npm yet. Build it with a supported Node.js
+version (22.18+, 24.11+, or 26+) and install the local tarball in your application:
 
 ```sh
 npm ci
