@@ -20,5 +20,3 @@ export const vFrost: Directive<HTMLElement, Binding> = {
   updated: (el, { value }) => sync(el, value),
   beforeUnmount: (el) => sync(el, false),
 };
-
-export { vFrost as vLoadmask };

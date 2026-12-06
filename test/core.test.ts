@@ -13,7 +13,7 @@ beforeEach(() => {
 
 afterEach(() => {
   clear(panel);
-  clear(null);
+  clear('body');
   panel.remove();
   vi.useRealTimers();
 });
@@ -30,14 +30,20 @@ describe('targets', () => {
     expect(resolveTarget(undefined)).toBeUndefined();
   });
 
-  it('uses one full-page overlay for body, document and null', () => {
-    const releases = ['body', document, null].map((target) => show(target));
+  it('uses one full-page overlay for body, document and document.body', () => {
+    const releases = ['body', document, document.body].map((target) => show(target));
     expect(document.querySelectorAll('body > .frost--page')).toHaveLength(1);
     releases[0]();
     releases[1]();
     expect(document.querySelector('body > .frost--page')).not.toBeNull();
     releases[2]();
     expect(document.querySelector('body > .frost--page')).toBeNull();
+  });
+
+  it('treats a missing element as a no-op instead of masking the page', () => {
+    show(document.querySelector<HTMLElement>('#missing'))();
+    show(null);
+    expect(document.querySelector('.frost')).toBeNull();
   });
 });
 
@@ -103,8 +109,43 @@ describe('mask lifecycle', () => {
     done();
     expect(added.hasAttribute('inert')).toBe(false);
     expect(panel.querySelector('span')?.getAttribute('inert')).toBe('keep');
-    expect(panel.getAttribute('style')).toBe(original);
+    expect(panel.style.cssText).toBe('color: red; min-height: 26px !important;');
     expect(panel.getAttribute('aria-busy')).toBe('false');
+  });
+
+  it('leaves no style attribute behind and never writes one, which a strict CSP would block', () => {
+    const write = vi.spyOn(panel, 'setAttribute');
+    show(panel, { minHeight: 40 })();
+    expect(write.mock.calls.some(([name]) => name === 'style')).toBe(false);
+    expect(panel.hasAttribute('style')).toBe(false);
+  });
+
+  it('keeps the overlay on the visible part of a scrolled target', () => {
+    panel.scrollTop = 120;
+    const done = show(panel);
+    expect(overlay()!.style.inset).toBe('120px 0px -120px 0px');
+    panel.scrollTop = 0;
+    panel.dispatchEvent(new Event('scroll'));
+    expect(overlay()!.style.inset).toBe('');
+    done();
+  });
+
+  it('returns focus to the control that had it before masking', () => {
+    const button = panel.querySelector('button')!;
+    button.focus();
+    const done = show(panel);
+    button.blur();
+    done();
+    expect(document.activeElement).toBe(button);
+  });
+
+  it('injects styles into the shadow root of a target inside one', () => {
+    const host = document.body.appendChild(document.createElement('div'));
+    const root = host.attachShadow({ mode: 'open' });
+    const inner = root.appendChild(document.createElement('section'));
+    show(inner)();
+    expect(root.querySelectorAll('style')).toHaveLength(1);
+    host.remove();
   });
 
   it('does not override a non-static position or erase unrelated updates', () => {

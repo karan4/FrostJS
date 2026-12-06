@@ -25,7 +25,7 @@ function log(message: string): void {
   document.querySelector('#activity')!.replaceChildren(...items);
 }
 
-async function request(route: string, title: string, target: string | null, options: Options) {
+async function request(route: string, title: string, target: string, options: Options) {
   log(title + ' started');
   try {
     await transport.fetch(route, { frost: { target, ...options } });
@@ -44,7 +44,7 @@ const actions: Record<string, () => void> = {
     void request('/slow', 'Section request', '#results', { theme: 'skeleton', text: 'Fetching results…' });
   },
   page() {
-    void request('/slow', 'Full-page request', null, { text: 'Refreshing the page…' });
+    void request('/slow', 'Full-page request', 'body', { text: 'Refreshing the page…' });
   },
   error() {
     void request('/error', 'Failing request', '#results', { theme: 'material-linear', text: 'Connecting…' });

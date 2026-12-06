@@ -4,6 +4,7 @@
   --frost-tint: rgb(245 247 255 / 65%);
   position: absolute;
   inset: 0;
+  border-radius: inherit;
   z-index: var(--frost-z-index, 1000);
   display: flex;
   align-items: center;
@@ -14,9 +15,8 @@
   color: var(--frost-color, #3431a6);
   font: 600 0.875rem/1.4 system-ui, sans-serif;
   cursor: progress;
-  touch-action: none;
 }
-.frost--page { position: fixed; }
+.frost--page { position: fixed; touch-action: none; }
 .frost--small { --frost-unit: 1.5rem; }
 .frost--large { --frost-unit: 3.25rem; }
 .frost__indicator {
@@ -144,11 +144,11 @@
   from { transform: translateX(-100%); }
   to { transform: translateX(100%); }
 }
-@media (prefers-color-scheme: dark) {
+@supports (color: light-dark(#000, #fff)) {
   .frost {
-    --frost-solid: #151627;
-    --frost-tint: rgb(21 22 39 / 66%);
-    color: var(--frost-color, #c5c3ff);
+    --frost-solid: light-dark(#f5f7ff, #151627);
+    --frost-tint: light-dark(rgb(245 247 255 / 65%), rgb(21 22 39 / 66%));
+    color: var(--frost-color, light-dark(#3431a6, #c5c3ff));
   }
 }
 @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {

@@ -53,17 +53,22 @@ try {
 Use a container that can host an overlay (not a void element such as an
 `<input>`). Frost sets `aria-busy`, makes child content inert, and adds an
 overlay to catch pointer input. A section with static positioning gets temporary
-relative positioning; Frost restores the styles and attributes it changed.
-For full-page masks, pass `'body'`, `document`, or literal `null`. An unresolved
-selector, empty framework ref, or `undefined` is a no-op.
+relative positioning; Frost restores the styles, attributes, and keyboard focus
+it changed. The overlay follows the target's rounded corners, stays on the
+visible area of a scrolled container, and gives an empty target enough height
+to show the indicator. Mask a table or its wrapper rather than a `<tbody>` or
+`<tr>`. Targets inside an open shadow root work when you pass the element (not
+a selector).
+
+For full-page masks, pass `'body'` or `document`. An unresolved selector, empty
+framework ref, `null`, or `undefined` is a no-op, so a lookup that finds nothing
+never blocks the whole page.
 
 ## Opt-in request adapters
 
 No network APIs are modified on import. Install only the adapters your app
 needs. Install each once at app startup and call its uninstall function during
-teardown. Passing metadata opts in; it is never sent to the server.
-Fetch, XHR, and Axios accept `frost` or the legacy `loadmask` alias. If both
-are present, `frost` takes precedence.
+teardown. Passing `frost` metadata opts in; it is never sent to the server.
 
 ### Fetch and XHR
 
@@ -131,9 +136,8 @@ this.http.get('/api/search', {
 }).subscribe({ next: renderResults, error: reportError });
 ```
 
-For DI-based interceptors, register `{ provide: HTTP_INTERCEPTORS, useClass:
-FrostInterceptor, multi: true }` with `provideHttpClient(withInterceptorsFromDi())`
-or in an existing module-based setup.
+In a module-based app, use the same `provideHttpClient(withInterceptors([frostInterceptor]))`
+call in the module's `providers`.
 
 ### React
 
@@ -153,7 +157,7 @@ function Results({ loading }: { loading: boolean }) {
 // <Frost loading={loading} options={options}>Search results</Frost>
 ```
 
-Keep the options object stable to avoid restarting the effect on every render.
+Options are read when loading starts, so an inline options object is fine.
 
 ### Vue
 
@@ -206,15 +210,16 @@ acquisition.
 | `scrollIntoView` | Scrolls a section into view when it does not intersect the visible viewport or its scroll container. |
 | `className` | Extra CSS classes for the wrapper. |
 | `render` | Function returning a DOM element or trusted HTML string to replace built-in contents. |
-| `injectStyles` | Set to `false` to supply your own CSS. Configure this before showing the first mask. Takes precedence over the older `injectCss` option. |
+| `injectStyles` | Set to `false` to supply your own CSS. Configure this before showing the first mask. |
 | `nonce` | CSP nonce for the injected stylesheet. Set it before the first mask appears. |
 
 The Material circular indicator uses a growing and shrinking arc. The Material
 linear indicator runs along the top edge, and the skeleton shows three
 shimmering placeholder lines.
 
-Styles are injected on first display by default and respect dark mode and
-reduced-motion preferences. To avoid inline style injection, import or serve
+Styles are injected on first display by default and respect reduced-motion
+preferences. Colours follow the page's own `color-scheme`, so a light page stays
+light on a device set to dark mode. To avoid inline style injection, import or serve
 `frostjs/style.css` and call `configure({ injectStyles: false })`. Override
 `--frost-color`, `--frost-backdrop`, `--frost-blur`, or `--frost-z-index` on
 the target or a parent. Browsers without backdrop filters get a solid backdrop.
@@ -276,6 +281,16 @@ Open `/demo/` at the local URL Vite prints. The demo uses a deterministic
 simulated transport, so success, failure, and concurrent completion don't
 depend on a public API.
 
-Future extensions could include lifecycle hooks for analytics or logging and
-determinate progress when the caller can measure it. Error UI, retries, and
-response parsing belong to the application rather than the mask lifecycle.
+## Roadmap
+
+Frost stays small: one job, no runtime dependencies. Planned, in order:
+
+1. **0.1 on npm** with provenance, plus a hosted demo page.
+2. **`onShow` / `onHide` hooks** for analytics and logging.
+3. **Determinate progress** when the caller can measure it.
+4. **Svelte action and Solid directive**, each a few lines over `show()`.
+5. **1.0** once the API has been stable through real use.
+
+Out of scope: error UI, retries, response parsing, a global "any request"
+progress bar, and state-library integrations. These belong to the application
+or to tools such as NProgress.

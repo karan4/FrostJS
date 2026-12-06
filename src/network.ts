@@ -6,12 +6,10 @@ export type RequestMask = Target | (Options & { target: Target });
 declare global {
   interface RequestInit {
     frost?: RequestMask;
-    loadmask?: RequestMask;
   }
 
   interface XMLHttpRequest {
     frost?: RequestMask;
-    loadmask?: RequestMask;
   }
 }
 
@@ -27,11 +25,9 @@ export function installFetch(host: Pick<typeof globalThis, 'fetch'> = globalThis
   const original = host.fetch;
   let installed = true;
   const wrapped: typeof fetch = function (this: unknown, input, init) {
-    if (!installed || !init || !('frost' in init || 'loadmask' in init)) {
-      return original.call(this, input, init);
-    }
-    const { frost, loadmask, ...clean } = init;
-    const done = showRequest('frost' in init ? frost : loadmask);
+    if (!installed || !init || !('frost' in init)) return original.call(this, input, init);
+    const { frost, ...clean } = init;
+    const done = showRequest(frost);
     try {
       return original.call(this, input, clean).finally(done);
     } catch (error) {
@@ -52,8 +48,8 @@ export function installXHR(XHR: typeof XMLHttpRequest = globalThis.XMLHttpReques
   const events = ['load', 'error', 'abort', 'timeout', 'loadend'] as const;
   let installed = true;
   const wrapped: XMLHttpRequest['send'] = function (this: XMLHttpRequest, body) {
-    if (!installed || !('frost' in this || 'loadmask' in this)) return original.call(this, body);
-    const done = showRequest('frost' in this ? this.frost : this.loadmask);
+    if (!installed || !('frost' in this)) return original.call(this, body);
+    const done = showRequest(this.frost);
     const finish = () => {
       for (const type of events) this.removeEventListener(type, finish);
       done();
