@@ -18,7 +18,6 @@ export interface Options {
   timeout?: number;
   nonce?: string;
   injectStyles?: boolean;
-  injectCss?: boolean;
 }
 
 type Timer = ReturnType<typeof setTimeout>;
@@ -33,7 +32,7 @@ type State = {
 };
 
 const active = new WeakMap<HTMLElement, State>();
-const styles = new WeakSet<Document>();
+const styles = new WeakSet<Node>();
 let defaults: Options = {};
 const noop = () => {};
 
@@ -111,15 +110,17 @@ function mount(el: HTMLElement, options: Options): () => void {
     }
   }
 
-  if ((options.injectStyles ?? options.injectCss) !== false && !styles.has(doc)) {
+  const root = el.getRootNode() as Document | ShadowRoot;
+  const styleHost = 'host' in root ? root : doc.head;
+  if (options.injectStyles !== false && !styles.has(styleHost)) {
     const style = doc.createElement('style');
     if (options.nonce !== undefined) style.nonce = options.nonce;
     style.textContent = css;
-    doc.head.append(style);
-    styles.add(doc);
+    styleHost.append(style);
+    styles.add(styleHost);
   }
   const restore: (() => void)[] = [];
-  const originalStyle = el.getAttribute('style');
+  const hadStyle = el.hasAttribute('style');
   function setStyle(name: string, value: string) {
     const old = el.style.getPropertyValue(name);
     const priority = el.style.getPropertyPriority(name);
@@ -137,7 +138,7 @@ function mount(el: HTMLElement, options: Options): () => void {
       setStyle('min-height', typeof value === 'number' ? value + 'px' : value);
     }
   }
-  const maskedStyle = el.getAttribute('style');
+  const focused = root.activeElement;
   const busy = el.getAttribute('aria-busy');
   el.setAttribute('aria-busy', 'true');
 
@@ -167,20 +168,38 @@ function mount(el: HTMLElement, options: Options): () => void {
   }
   observer.observe(el, { childList: true });
   el.append(overlay);
+  // A scrolled target moves its absolutely positioned children; keep the overlay on the visible area.
+  const place = () => {
+    const { scrollTop: top, scrollLeft: left } = el;
+    overlay.style.inset = top || left ? `${top}px ${-left}px ${-top}px ${left}px` : '';
+  };
+  if (!fullPage) {
+    place();
+    el.addEventListener('scroll', place, { passive: true });
+    if (options.minHeight === undefined && overlay.firstElementChild) {
+      const first = overlay.firstElementChild.getBoundingClientRect();
+      const last = overlay.lastElementChild!.getBoundingClientRect();
+      const needed = Math.ceil(last.bottom - first.top) + 16;
+      if (needed > 16 && needed > el.clientHeight) setStyle('min-height', needed + 'px');
+    }
+  }
   if (!fullPage && options.scrollIntoView && !visible(el)) {
     el.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
   }
   return () => {
     observer.disconnect();
+    el.removeEventListener('scroll', place);
     overlay.remove();
     for (const child of inert.keys()) restoreInert(child);
     if (busy === null) el.removeAttribute('aria-busy');
     else el.setAttribute('aria-busy', busy);
-    if (restore.length && el.getAttribute('style') === maskedStyle) {
-      if (originalStyle === null) el.removeAttribute('style');
-      else el.setAttribute('style', originalStyle);
-    } else {
-      for (const fn of restore) fn();
+    // Restore through the CSSOM: writing the style attribute is blocked by a strict CSP.
+    for (const fn of restore) fn();
+    if (!hadStyle && !el.style.length) el.removeAttribute('style');
+    const current = root.activeElement;
+    if (focused instanceof doc.defaultView!.HTMLElement && focused !== el && el.contains(focused)
+      && (!current || current === doc.body)) {
+      focused.focus({ preventScroll: true });
     }
   };
 }

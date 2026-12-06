@@ -11,7 +11,7 @@ export type Target =
 
 export function resolveTarget(target: Target): HTMLElement | undefined {
   if (typeof document === 'undefined') return;
-  if (target === null || target === document || target === 'body') {
+  if (target === document || target === 'body') {
     return document.body ?? undefined;
   }
   const seen = new Set<object>();

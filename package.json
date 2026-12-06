@@ -3,14 +3,15 @@
   "version": "0.1.0",
   "description": "Element and full-page loading overlays that follow async work.",
   "type": "module",
+  "keywords": ["loading", "loader", "overlay", "mask", "spinner", "skeleton", "fetch", "axios", "react", "vue", "angular"],
   "license": "MIT",
   "author": "Karan",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/karan4/frostjs.git"
+    "url": "git+https://github.com/karan4/FrostJS.git"
   },
-  "homepage": "https://github.com/karan4/frostjs#readme",
-  "bugs": { "url": "https://github.com/karan4/frostjs/issues" },
+  "homepage": "https://github.com/karan4/FrostJS#readme",
+  "bugs": { "url": "https://github.com/karan4/FrostJS/issues" },
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -34,6 +35,8 @@
     "./style.css": "./dist/style.css"
   },
   "files": ["dist"],
+  "sideEffects": ["**/*.css"],
+  "engines": { "node": ">=18" },
   "scripts": {
     "build": "tsup && cp src/style.css dist/style.css",
     "lint": "tsc --noEmit",

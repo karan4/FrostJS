@@ -3,7 +3,7 @@ import { HttpContext, HttpRequest } from '@angular/common/http';
 import { NEVER, Subject, throwError } from 'rxjs';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { clear, installAxios, installFetch, installXHR } from '../src';
-import { FROST, FrostInterceptor, frostInterceptor } from '../src/angular';
+import { FROST, frostInterceptor } from '../src/angular';
 
 let panel: HTMLDivElement;
 const busy = () => panel.querySelector('.frost') !== null;
@@ -35,10 +35,10 @@ it('fetch strips metadata without mutating input, handles concurrency and reject
     .mockReturnValueOnce(abort.promise);
   const host = { fetch: original };
   const uninstall = installFetch(host);
-  const init = { method: 'POST', frost: { target: panel, theme: 'bar' as const }, loadmask: '#missing' };
+  const init = { method: 'POST', frost: { target: panel, theme: 'bar' as const } };
   const left = host.fetch('/left', init);
   expect(panel.querySelector('.frost__indicator--bar')).not.toBeNull();
-  const right = host.fetch('/right', { loadmask: panel });
+  const right = host.fetch('/right', { frost: panel });
   expect(busy()).toBe(true);
   expect(original.mock.calls).toEqual([['/left', { method: 'POST' }], ['/right', {}]]);
   expect(init.frost.target).toBe(panel);
@@ -63,7 +63,6 @@ it.each(['load', 'error', 'abort', 'timeout', 'loadend'])('XHR finishes on %s ex
   const fakeSend = vi.fn();
   class NativeShape extends EventTarget {
     declare frost?: HTMLElement;
-    declare loadmask?: HTMLElement;
     send(body?: unknown) { fakeSend(body); }
   }
   const original = NativeShape.prototype.send;
@@ -71,7 +70,7 @@ it.each(['load', 'error', 'abort', 'timeout', 'loadend'])('XHR finishes on %s ex
   const left = new NativeShape();
   const right = new NativeShape();
   left.frost = panel;
-  right.loadmask = panel;
+  right.frost = panel;
   left.send('payload');
   right.send();
   expect(busy()).toBe(true);
@@ -88,16 +87,15 @@ it.each(['load', 'error', 'abort', 'timeout', 'loadend'])('XHR finishes on %s ex
   expect(NativeShape.prototype.send).toBe(original);
 });
 
-it.each(['frost', 'loadmask'] as const)('Axios strips %s and releases on an adapter rejection without a config', async (key) => {
-  type Config = { adapter: (config: Config) => Promise<unknown>; frost?: HTMLElement; loadmask?: HTMLElement };
+it('Axios strips metadata and releases on an adapter rejection without a config', async () => {
+  type Config = { adapter: (config: Config) => Promise<unknown>; frost?: HTMLElement };
   const use = vi.fn<(fn: (config: Config) => Config) => number>(() => 4);
   const eject = vi.fn();
   const uninstall = installAxios({ interceptors: { request: { use, eject } } }, (adapter) => adapter);
   const result = deferred<unknown>();
   const original = vi.fn(() => result.promise);
-  const config = use.mock.calls[0][0]({ adapter: original, [key]: panel });
+  const config = use.mock.calls[0][0]({ adapter: original, frost: panel });
   expect(config).not.toHaveProperty('frost');
-  expect(config).not.toHaveProperty('loadmask');
   expect(busy()).toBe(false);
   const operation = config.adapter(config);
   expect(original).toHaveBeenCalledWith(config);
@@ -116,15 +114,13 @@ it('Angular uses local context and releases on unsubscribe or error', () => {
   const next = vi.fn(() => NEVER);
   const subscribed = frostInterceptor(request, next).subscribe();
   expect(next).toHaveBeenCalledWith(request);
-  expect(request.params.has('loadmask')).toBe(false);
   expect(request.params.has('frost')).toBe(false);
   expect(busy()).toBe(true);
   subscribed.unsubscribe();
   expect(busy()).toBe(false);
   const events = new Subject<never>();
   const onError = vi.fn();
-  new FrostInterceptor().intercept(request, { handle: () => events })
-    .subscribe({ error: onError });
+  frostInterceptor(request, () => events).subscribe({ error: onError });
   expect(busy()).toBe(true);
   events.error(new Error('request failed'));
   expect(onError).toHaveBeenCalledOnce();
