@@ -1,6 +1,7 @@
 # Frost
 
 [![CI](https://github.com/karan4/FrostJS/actions/workflows/ci.yml/badge.svg)](https://github.com/karan4/FrostJS/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/@karan4/frostjs.svg)](https://www.npmjs.com/package/@karan4/frostjs)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **Loading masks that never get stuck and never double up.**
@@ -16,7 +17,7 @@ and Angular.
 [Try the live demo](https://karan4.github.io/FrostJS/)
 
 ```ts
-import { mask } from 'frostjs';
+import { mask } from '@karan4/frostjs';
 
 mask('#results', fetch('/api/search')); // removed on success, error, or abort
 ```
@@ -35,19 +36,12 @@ progress indicator or a single `isLoading` boolean isn't enough.
 
 ## Getting started
 
-This repository is not published to npm yet. Build it with a supported Node.js
-version (22.18+, 24.11+, or 26+) and install the local tarball in your application:
-
 ```sh
-npm ci
-npm run build
-npm pack
-# From your application, use the actual path to the generated tarball:
-npm install ../frostjs/frostjs-0.1.0.tgz
+npm install @karan4/frostjs
 ```
 
 ```ts
-import { mask, show } from 'frostjs';
+import { mask, show } from '@karan4/frostjs';
 
 // Returns the same promise; its success, error, and cancellation still belong to you.
 const response = await mask('#results', fetch('/api/search'), {
@@ -88,7 +82,7 @@ teardown. Passing `frost` metadata opts in; it is never sent to the server.
 ### Fetch and XHR
 
 ```ts
-import { installFetch, installXHR } from 'frostjs';
+import { installFetch, installXHR } from '@karan4/frostjs';
 
 const uninstallFetch = installFetch();
 const uninstallXHR = installXHR();
@@ -120,7 +114,7 @@ doesn't have an Axios request config attached.
 
 ```ts
 import axios from 'axios';
-import { installAxios, type RequestMask } from 'frostjs';
+import { installAxios, type RequestMask } from '@karan4/frostjs';
 
 declare module 'axios' {
   interface AxiosRequestConfig {
@@ -140,7 +134,7 @@ query parameter. Register either interceptor, not both.
 
 ```ts
 import { HttpContext, provideHttpClient, withInterceptors } from '@angular/common/http';
-import { FROST, frostInterceptor } from 'frostjs/angular';
+import { FROST, frostInterceptor } from '@karan4/frostjs/angular';
 
 // In application providers:
 provideHttpClient(withInterceptors([frostInterceptor]));
@@ -158,7 +152,7 @@ call in the module's `providers`.
 
 ```tsx
 import { useRef } from 'react';
-import { Frost, useFrost } from 'frostjs/react';
+import { Frost, useFrost } from '@karan4/frostjs/react';
 
 const options = { theme: 'dots', text: 'Loading…' } as const;
 
@@ -182,7 +176,7 @@ globally with `app.directive('frost', vFrost)`.
 ```vue
 <script setup>
 import { ref } from 'vue'
-import { vFrost } from 'frostjs/vue'
+import { vFrost } from '@karan4/frostjs/vue'
 
 const loading = ref(false)
 </script>
@@ -235,7 +229,7 @@ shimmering placeholder lines.
 Styles are injected on first display by default and respect reduced-motion
 preferences. Colours follow the page's own `color-scheme`, so a light page stays
 light on a device set to dark mode. To avoid inline style injection, import or serve
-`frostjs/style.css` and call `configure({ injectStyles: false })`. Override
+`@karan4/frostjs/style.css` and call `configure({ injectStyles: false })`. Override
 `--frost-color`, `--frost-backdrop`, `--frost-blur`, or `--frost-z-index` on
 the target or a parent. Browsers without backdrop filters get a solid backdrop.
 
@@ -275,7 +269,7 @@ Never use untrusted data as renderer HTML.
   `configure({ nonce: pageStyleNonce })` with the server-generated nonce
   permitted by the page's CSP. It is applied to the injected `<style>` element
   before insertion; styles are injected only once per document. Alternatively,
-  import `frostjs/style.css` from a CSP-allowed source and use
+  import `@karan4/frostjs/style.css` from a CSP-allowed source and use
   `configure({ injectStyles: false })`.
 - **Renderer trust.** Built-in text and accessible labels are treated as plain
   strings. HTML from custom renderers is inserted as-is, not sanitized. Never
@@ -300,7 +294,7 @@ depend on a public API.
 
 Frost stays small: one job, no runtime dependencies. Planned, in order:
 
-1. **0.1 on npm** with provenance, plus a hosted demo page.
+1. **Releases from CI** with npm provenance.
 2. **`onShow` / `onHide` hooks** for analytics and logging.
 3. **Determinate progress** when the caller can measure it.
 4. **Svelte action and Solid directive**, each a few lines over `show()`.

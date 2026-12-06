@@ -1,5 +1,5 @@
 {
-  "name": "frostjs",
+  "name": "@karan4/frostjs",
   "version": "0.1.0",
   "description": "Element and full-page loading overlays that follow async work.",
   "type": "module",
