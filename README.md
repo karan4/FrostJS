@@ -1,10 +1,25 @@
 # Frost
 
-Frost is a dependency-free browser utility for showing an element or full-page
-frosted-glass overlay while work is in progress. One mask per element stays up until
-the last operation finishes, even if the requests complete out of order, fail,
-or get canceled. Use it directly with a promise or opt into a request adapter
-to avoid repeating cleanup code at each call site.
+[![CI](https://github.com/karan4/FrostJS/actions/workflows/ci.yml/badge.svg)](https://github.com/karan4/FrostJS/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
+**Loading masks that never get stuck and never double up.**
+
+Frost puts a frosted-glass loading overlay on any element or the whole page and
+ties it to the work it is waiting for. One mask per element stays up until the
+last operation finishes, even if requests complete out of order, fail, or get
+canceled. It has no dependencies and works with plain JavaScript, React, Vue,
+and Angular.
+
+![Two requests share one mask until both finish](docs/demo.gif)
+
+[Try the live demo](https://karan4.github.io/FrostJS/)
+
+```ts
+import { mask } from 'frostjs';
+
+mask('#results', fetch('/api/search')); // removed on success, error, or abort
+```
 
 It is useful when independent operations share a loading region and a global
 progress indicator or a single `isLoading` boolean isn't enough.
