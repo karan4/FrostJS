@@ -188,7 +188,60 @@ describe('mask lifecycle', () => {
     expect(scroll).not.toHaveBeenCalled();
     rect.mockReturnValue(new DOMRect(1, window.innerHeight + 1, 30, 30));
     show(panel, { scrollIntoView: true })();
-    expect(scroll).toHaveBeenCalledWith({ block: 'nearest', inline: 'nearest' });
+    expect(scroll).toHaveBeenCalledWith({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+  });
+
+  it.each([false, true])('scrolls nested containers and the window (reduced motion: %s)', (reducedMotion) => {
+    const outer = document.body.appendChild(document.createElement('div'));
+    const inner = outer.appendChild(document.createElement('div'));
+    inner.append(panel);
+    const frames: FrameRequestCallback[] = [];
+    vi.stubGlobal('matchMedia', () => ({ matches: reducedMotion }));
+    const frame = vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => frames.push(callback));
+    const clock = vi.spyOn(window.performance, 'now').mockReturnValue(100);
+    const startY = window.scrollY;
+    vi.stubGlobal('scrollY', startY);
+    const scrollWindow = (top: number) => Object.assign(window, { scrollY: top });
+    const viewport = vi.spyOn(window, 'scrollTo')
+      .mockImplementation((options?: ScrollToOptions | number, y = 0) => {
+        scrollWindow(typeof options === 'number' ? y : options?.top ?? 0);
+      });
+    for (const container of [inner, outer]) {
+      container.scrollTo = (options?: ScrollToOptions | number, y: number = 0) => {
+        container.scrollLeft = typeof options === 'number' ? options : options?.left ?? 0;
+        container.scrollTop = typeof options === 'number' ? y : options?.top ?? 0;
+      };
+    }
+    panel.scrollIntoView = vi.fn(() => {
+      inner.scrollLeft = 60;
+      outer.scrollTop = 120;
+      scrollWindow(startY + 200);
+    });
+    vi.spyOn(panel, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, window.innerHeight + 1, 30, 30));
+    const positions = () => [inner.scrollLeft, outer.scrollTop, window.scrollY - startY];
+    try {
+      show(panel, { scrollIntoView: true });
+      if (reducedMotion) {
+        expect(positions()).toEqual([60, 120, 200]);
+        expect(frame).not.toHaveBeenCalled();
+      } else {
+        expect(positions()).toEqual([0, 0, 0]);
+        frames.shift()!(187.5);
+        expect(positions()).toEqual([9.375, 18.75, 31.25]);
+        frames.shift()!(275);
+        expect(positions()).toEqual([30, 60, 100]);
+        frames.shift()!(450);
+        expect(positions()).toEqual([60, 120, 200]);
+        expect(frames).toHaveLength(0);
+      }
+    } finally {
+      clear(panel);
+      outer.remove();
+      viewport.mockRestore();
+      clock.mockRestore();
+      frame.mockRestore();
+      vi.unstubAllGlobals();
+    }
   });
 
   it('renders a Material circular arc by default', () => {

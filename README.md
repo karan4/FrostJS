@@ -216,7 +216,7 @@ acquisition.
 | `delay` | Milliseconds to wait before showing. Work that finishes sooner won't flash a mask. |
 | `minDuration` | Minimum milliseconds the mask remains visible once shown. |
 | `timeout` | Safety timeout in milliseconds for this reference. Does not cancel the operation. |
-| `scrollIntoView` | Scrolls a section into view when it does not intersect the visible viewport or its scroll container. |
+| `scrollIntoView` | Smoothly scrolls an out-of-view section into view in about 350 ms. Scrolls immediately when reduced motion is preferred. |
 | `className` | Extra CSS classes for the wrapper. |
 | `render` | Function returning a DOM element or trusted HTML string to replace built-in contents. |
 | `injectStyles` | Set to `false` to supply your own CSS. Configure this before showing the first mask. |

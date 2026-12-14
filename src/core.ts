@@ -62,6 +62,52 @@ function visible(el: HTMLElement): boolean {
   return right > left && bottom > top;
 }
 
+function scrollToMask(el: HTMLElement): void {
+  if (!el.scrollIntoView) return;
+  const view = el.ownerDocument.defaultView!;
+  const options = { block: 'nearest', inline: 'nearest', behavior: 'instant' } as const;
+  if (!view.requestAnimationFrame || !view.matchMedia ||
+      view.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    el.scrollIntoView(options);
+    return;
+  }
+
+  const scrollers: (Element | Window)[] = [view];
+  for (let parent = el.parentElement; parent; parent = parent.parentElement) {
+    if (parent !== el.ownerDocument.scrollingElement) scrollers.push(parent);
+  }
+  const position = (scroller: Element | Window) => 'scrollX' in scroller
+    ? { left: scroller.scrollX, top: scroller.scrollY }
+    : { left: scroller.scrollLeft, top: scroller.scrollTop };
+  const starts = scrollers.map(position);
+  el.scrollIntoView(options);
+  const ends = scrollers.map(position);
+  const moves = scrollers.flatMap((scroller, index) => {
+    const start = starts[index];
+    const end = ends[index];
+    if (start.left === end.left && start.top === end.top) return [];
+    scroller.scrollTo({ ...start, behavior: 'instant' });
+    return [{ scroller, start, end }];
+  });
+  if (!moves.length) return;
+
+  const started = view.performance.now();
+  const duration = 350;
+  const animate = (now: number) => {
+    const progress = Math.max(0, Math.min((now - started) / duration, 1));
+    const eased = progress * progress * (3 - 2 * progress);
+    for (const { scroller, start, end } of moves) {
+      scroller.scrollTo({
+        left: start.left + (end.left - start.left) * eased,
+        top: start.top + (end.top - start.top) * eased,
+        behavior: 'instant',
+      });
+    }
+    if (progress < 1) view.requestAnimationFrame(animate);
+  };
+  view.requestAnimationFrame(animate);
+}
+
 function createIndicator(doc: Document, theme: Theme): HTMLElement {
   const indicator = doc.createElement('span');
   indicator.className = 'frost__indicator frost__indicator--' + theme;
@@ -190,7 +236,7 @@ function mount(el: HTMLElement, options: Options): () => void {
     }
   }
   if (!fullPage && options.scrollIntoView && !visible(el)) {
-    el.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    scrollToMask(el);
   }
   return () => {
     observer.disconnect();
