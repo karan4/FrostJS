@@ -2,6 +2,7 @@ import css from './style.css?inline';
 import { resolveTarget, type Target } from './target';
 
 export type Theme = 'material-circular' | 'material-linear' | 'skeleton' | 'spinner' | 'dots' | 'bar' | 'pulse';
+export type Glass = 'frost' | 'aurora' | 'fluted' | 'crystal' | 'mist' | 'smoked';
 export type Size = 'small' | 'medium' | 'large';
 
 export interface Options {
@@ -13,6 +14,7 @@ export interface Options {
   size?: Size;
   minHeight?: number | string;
   theme?: Theme;
+  glass?: Glass;
   render?: (target: HTMLElement) => HTMLElement | string;
   className?: string;
   timeout?: number;
@@ -93,6 +95,7 @@ function mount(el: HTMLElement, options: Options): () => void {
     'frost',
     fullPage && 'frost--page',
     'frost--' + (options.size ?? 'medium'),
+    'frost--glass-' + (options.glass ?? 'frost'),
     options.className,
   ].filter(Boolean).join(' ');
   overlay.setAttribute('role', 'status');

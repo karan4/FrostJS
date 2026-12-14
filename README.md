@@ -209,6 +209,7 @@ acquisition.
 
 | Option | Meaning |
 | --- | --- |
+| `glass` | Frosted glass surface: `frost` (default), `aurora`, `fluted`, `crystal`, `mist`, or `smoked`. |
 | `theme` | `material-circular` (default), `material-linear`, `skeleton`, `spinner`, `dots`, `bar`, or `pulse`. |
 | `text`, `label` | Visible text and accessible label. If unset the accessible label is “Loading”. |
 | `size` | `small`, `medium` (default), or `large`. |
@@ -222,16 +223,23 @@ acquisition.
 | `injectStyles` | Set to `false` to supply your own CSS. Configure this before showing the first mask. |
 | `nonce` | CSP nonce for the injected stylesheet. Set it before the first mask appears. |
 
+The `glass` option chooses the frosted-glass surface independently of the
+indicator (`theme`): crisp frosted glass (`frost`), drifting iridescent glow
+(`aurora`), architectural reeded ribs (`fluted`), ice-prism glint (`crystal`),
+deep diffused blur (`mist`), or dark obsidian glass (`smoked`).
+
 The Material circular indicator uses a growing and shrinking arc. The Material
 linear indicator runs along the top edge, and the skeleton shows three
 shimmering placeholder lines.
 
 Styles are injected on first display by default and respect reduced-motion
 preferences. Colours follow the page's own `color-scheme`, so a light page stays
-light on a device set to dark mode. To avoid inline style injection, import or serve
-`@karan4/frostjs/style.css` and call `configure({ injectStyles: false })`. Override
-`--frost-color`, `--frost-backdrop`, `--frost-blur`, or `--frost-z-index` on
-the target or a parent. Browsers without backdrop filters get a solid backdrop.
+light on a device set to dark mode (`smoked` stays dark on purpose). To avoid
+inline style injection, import or serve `@karan4/frostjs/style.css` and call
+`configure({ injectStyles: false })`. Override `--frost-color` (or
+`--frost-smoked-color`), `--frost-backdrop`, `--frost-blur`, or
+`--frost-z-index` on the target or a parent. Browsers without backdrop filters
+get a solid backdrop.
 
 ```ts
 const release = show('#results', {

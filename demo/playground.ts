@@ -1,7 +1,24 @@
-import { installFetch, show, type Options, type Theme } from '../src';
+import { installFetch, show, type Glass, type Options, type Theme } from '../src';
+
+for (const preview of document.querySelectorAll<HTMLElement>('[data-glass]')) {
+  show(preview, { glass: preview.dataset.glass as Glass, size: 'small' });
+}
 
 for (const preview of document.querySelectorAll<HTMLElement>('[data-theme]')) {
   show(preview, { theme: preview.dataset.theme as Theme, size: 'small' });
+}
+
+let activeGlass: Glass = 'frost';
+const glassCards = document.querySelectorAll<HTMLButtonElement>('[data-glass-pick]');
+for (const card of glassCards) {
+  card.addEventListener('click', () => {
+    activeGlass = card.dataset.glassPick as Glass;
+    for (const item of glassCards) {
+      const selected = item === card;
+      item.classList.toggle('active', selected);
+      item.setAttribute('aria-pressed', String(selected));
+    }
+  });
 }
 
 const transport = {
@@ -28,7 +45,7 @@ function log(message: string): void {
 async function request(route: string, title: string, target: string, options: Options) {
   log(title + ' started');
   try {
-    await transport.fetch(route, { frost: { target, ...options } });
+    await transport.fetch(route, { frost: { target, glass: activeGlass, ...options } });
     log(title + ' finished');
   } catch (error) {
     log(error instanceof Error ? error.message + ' — mask released' : 'Request failed');

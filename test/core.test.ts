@@ -191,12 +191,29 @@ describe('mask lifecycle', () => {
     expect(scroll).toHaveBeenCalledWith({ block: 'nearest', inline: 'nearest' });
   });
 
-  it('renders a Material circular arc by default', () => {
+  it('renders a Material circular arc with the default frosted glass finish', () => {
     show(panel);
     const indicator = overlay()?.querySelector('.frost__indicator--material-circular');
+    expect(overlay()?.classList.contains('frost--glass-frost')).toBe(true);
     expect(indicator?.getAttribute('aria-hidden')).toBe('true');
     expect(indicator?.querySelector('svg circle')?.namespaceURI).toBe('http://www.w3.org/2000/svg');
     expect(overlay()?.getAttribute('aria-label')).toBe('Loading');
+  });
+
+  it('applies each built-in frosted glass preset and respects configure defaults', () => {
+    for (const glass of ['frost', 'aurora', 'fluted', 'crystal', 'mist', 'smoked'] as const) {
+      const done = show(panel, { glass });
+      expect(overlay()?.classList.contains('frost--glass-' + glass)).toBe(true);
+      done();
+    }
+    configure({ glass: 'aurora' });
+    try {
+      const done = show(panel);
+      expect(overlay()?.classList.contains('frost--glass-aurora')).toBe(true);
+      done();
+    } finally {
+      configure({ glass: undefined });
+    }
   });
 
   it('renders the linear and skeleton indicators when selected', () => {

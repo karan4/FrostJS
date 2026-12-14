@@ -26,13 +26,46 @@
           <pre><code><b>await</b> <i>fetch</i>(<span>'/api/results'</span>, {
   frost: {
     target: <span>'#results'</span>,
+    glass: <span>'aurora'</span>,
     theme: <span>'dots'</span>,
     delay: <small>150</small>,
   }
 });</code></pre>
         </aside>
       </section>
-      <section aria-labelledby="themes">
+      <section aria-labelledby="glasses">
+        <div class="section-title">
+          <h2 id="glasses">Frosted glass finishes</h2>
+          <span class="tag">06 GLASS STYLES · CLICK TO TRY BELOW</span>
+        </div>
+        <div class="glasses">
+          <button type="button" class="glass-card active" data-glass-pick="frost" aria-pressed="true">
+            <div class="glass-preview" data-glass="frost"><span class="orb"></span><span class="bars"><i></i><i></i><i></i></span></div>
+            <span class="glass-label"><strong>Frost</strong><small>Default crisp pane</small></span>
+          </button>
+          <button type="button" class="glass-card" data-glass-pick="aurora" aria-pressed="false">
+            <div class="glass-preview" data-glass="aurora"><span class="orb"></span><span class="bars"><i></i><i></i><i></i></span></div>
+            <span class="glass-label"><strong>Aurora</strong><small>Iridescent glow</small></span>
+          </button>
+          <button type="button" class="glass-card" data-glass-pick="fluted" aria-pressed="false">
+            <div class="glass-preview" data-glass="fluted"><span class="orb"></span><span class="bars"><i></i><i></i><i></i></span></div>
+            <span class="glass-label"><strong>Fluted</strong><small>Reeded ribs</small></span>
+          </button>
+          <button type="button" class="glass-card" data-glass-pick="crystal" aria-pressed="false">
+            <div class="glass-preview" data-glass="crystal"><span class="orb"></span><span class="bars"><i></i><i></i><i></i></span></div>
+            <span class="glass-label"><strong>Crystal</strong><small>Ice prism glint</small></span>
+          </button>
+          <button type="button" class="glass-card" data-glass-pick="mist" aria-pressed="false">
+            <div class="glass-preview" data-glass="mist"><span class="orb"></span><span class="bars"><i></i><i></i><i></i></span></div>
+            <span class="glass-label"><strong>Mist</strong><small>Deep diffused blur</small></span>
+          </button>
+          <button type="button" class="glass-card" data-glass-pick="smoked" aria-pressed="false">
+            <div class="glass-preview" data-glass="smoked"><span class="orb"></span><span class="bars"><i></i><i></i><i></i></span></div>
+            <span class="glass-label"><strong>Smoked</strong><small>Obsidian dark glass</small></span>
+          </button>
+        </div>
+      </section>
+      <section class="indicators" aria-labelledby="themes">
         <div class="section-title">
           <h2 id="themes">Built-in indicators</h2>
           <span class="tag">07 THEMES</span>
