@@ -1,5 +1,14 @@
 import { installFetch, show, type Options, type Theme } from '../src';
 
+const toggle = document.querySelector<HTMLInputElement>('#mask-toggle')!;
+let release: (() => void) | undefined;
+function previewMask() {
+  release?.();
+  release = toggle.checked ? show('#trip-details') : undefined;
+}
+toggle.addEventListener('change', previewMask);
+previewMask();
+
 for (const preview of document.querySelectorAll<HTMLElement>('[data-theme]')) {
   show(preview, { theme: preview.dataset.theme as Theme, size: 'small' });
 }

@@ -11,7 +11,7 @@
   <body>
     <header class="nav">
       <a class="brand" href="#top"><span aria-hidden="true">❄</span> Frost</a>
-      <span class="version">v0.1.0 <span aria-hidden="true">/</span> PLAYGROUND</span>
+      <span class="version">v0.2.0 <span aria-hidden="true">/</span> PLAYGROUND</span>
     </header>
     <main id="top">
       <section class="hero">
@@ -21,15 +21,19 @@
           <p class="intro">A frosted overlay blocks a section or the whole page while work is pending.
             One overlay stays in place until the last request settles.</p>
         </div>
-        <aside class="snippet" aria-label="Usage example">
-          <div class="snippet-title"><span aria-hidden="true">● ● ●</span> example.ts</div>
-          <pre><code><b>await</b> <i>fetch</i>(<span>'/api/results'</span>, {
-  frost: {
-    target: <span>'#results'</span>,
-    theme: <span>'dots'</span>,
-    delay: <small>150</small>,
-  }
-});</code></pre>
+        <aside class="trip" aria-label="Default mask preview">
+          <label class="toggle">Show mask <input type="checkbox" id="mask-toggle" role="switch" checked></label>
+          <div class="location">
+            <p>Dolomites, Italy</p>
+            <h2>Lago di Braies</h2>
+          </div>
+          <div id="trip-details">
+            <dl>
+              <div><dt>Distance</dt><dd>4 km</dd></div>
+              <div><dt>Duration</dt><dd>1 hr</dd></div>
+              <div><dt>Difficulty</dt><dd>Easy</dd></div>
+            </dl>
+          </div>
         </aside>
       </section>
       <section aria-labelledby="themes">
@@ -70,6 +74,16 @@
             <p class="kicker">Request lifecycle</p>
             <ol id="activity" role="log" aria-live="polite"><li>Ready to run a request.</li></ol>
           </div>
+          <aside class="snippet" aria-label="Usage example">
+            <div class="snippet-title"><span aria-hidden="true">● ● ●</span> example.ts</div>
+            <pre><code><b>await</b> <i>fetch</i>(<span>'/api/results'</span>, {
+  frost: {
+    target: <span>'#results'</span>,
+    theme: <span>'dots'</span>,
+    delay: <small>150</small>,
+  }
+});</code></pre>
+          </aside>
         </div>
       </section>
       <section id="scroll-target" class="result scroll-target">

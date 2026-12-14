@@ -216,7 +216,7 @@ acquisition.
 | `delay` | Milliseconds to wait before showing. Work that finishes sooner won't flash a mask. |
 | `minDuration` | Minimum milliseconds the mask remains visible once shown. |
 | `timeout` | Safety timeout in milliseconds for this reference. Does not cancel the operation. |
-| `scrollIntoView` | Scrolls a section into view when it does not intersect the visible viewport or its scroll container. |
+| `scrollIntoView` | Smoothly scrolls an out-of-view section into view in about 350 ms. Scrolls immediately when reduced motion is preferred. |
 | `className` | Extra CSS classes for the wrapper. |
 | `render` | Function returning a DOM element or trusted HTML string to replace built-in contents. |
 | `injectStyles` | Set to `false` to supply your own CSS. Configure this before showing the first mask. |
@@ -225,6 +225,11 @@ acquisition.
 The Material circular indicator uses a growing and shrinking arc. The Material
 linear indicator runs along the top edge, and the skeleton shows three
 shimmering placeholder lines.
+
+The mask blurs the content behind it (5px by default) and lets its colours
+show through. A compact background keeps the indicator and text
+legible over photos. No scrolling or extra configuration is needed.
+For a stronger blur on one section, use `#results { --frost-blur: 10px; }`.
 
 Styles are injected on first display by default and respect reduced-motion
 preferences. Colours follow the page's own `color-scheme`, so a light page stays

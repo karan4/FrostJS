@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- Lightened the default overlay tint and reduced its blur to 5 px. A compact, contrasting status badge keeps the indicator and text readable; the linear indicator stays at the top edge.
+- Scroll-to-mask now eases into position in about 350 ms across nested scroll containers and the window, or scrolls immediately when reduced motion is preferred.
+- Added a before/after mask switch to the demo.
+
 ## 0.1.0
 
 First release.
