@@ -191,36 +191,34 @@ describe('mask lifecycle', () => {
     expect(scroll).toHaveBeenCalledWith({ block: 'nearest', inline: 'nearest' });
   });
 
-  it('renders a Material circular arc with the default frosted glass finish', () => {
+  it('renders a Material circular arc by default', () => {
     show(panel);
     const indicator = overlay()?.querySelector('.frost__indicator--material-circular');
-    expect(overlay()?.classList.contains('frost--glass-frost')).toBe(true);
     expect(indicator?.getAttribute('aria-hidden')).toBe('true');
     expect(indicator?.querySelector('svg circle')?.namespaceURI).toBe('http://www.w3.org/2000/svg');
     expect(overlay()?.getAttribute('aria-label')).toBe('Loading');
   });
 
-  it('applies each built-in frosted glass preset and respects configure defaults', () => {
-    for (const glass of ['frost', 'aurora', 'fluted', 'crystal', 'mist', 'smoked'] as const) {
-      const done = show(panel, { glass });
-      expect(overlay()?.classList.contains('frost--glass-' + glass)).toBe(true);
-      done();
-    }
-    configure({ glass: 'aurora' });
-    try {
-      const done = show(panel);
-      expect(overlay()?.classList.contains('frost--glass-aurora')).toBe(true);
-      done();
-    } finally {
-      configure({ glass: undefined });
-    }
+  it('keeps the linear indicator at the edge without an empty center badge', () => {
+    const release = show(panel, { theme: 'material-linear' });
+    expect(overlay()?.querySelector(':scope > .frost__indicator--material-linear')).not.toBeNull();
+    expect(overlay()?.querySelector('.frost__status')).toBeNull();
+    release();
+    show(panel, { theme: 'material-linear', text: 'Connecting' });
+    expect(overlay()?.querySelector('.frost__status')?.textContent).toBe('Connecting');
   });
 
-  it('renders the linear and skeleton indicators when selected', () => {
-    const release = show(panel, { theme: 'material-linear', text: 'Connecting' });
-    expect(overlay()?.querySelector('.frost__indicator--material-linear')).not.toBeNull();
-    expect(overlay()?.textContent).toBe('Connecting');
+  it('groups the centered indicator and text but leaves custom renderers unwrapped', () => {
+    const release = show(panel, { text: 'Saving' });
+    const status = overlay()?.querySelector('.frost__status');
+    expect(status?.querySelector('.frost__indicator')).not.toBeNull();
+    expect(status?.textContent).toBe('Saving');
     release();
+    show(panel, { render: () => document.createElement('strong') });
+    expect(overlay()?.firstElementChild?.tagName).toBe('STRONG');
+  });
+
+  it('renders the skeleton indicator when selected', () => {
     show(panel, { theme: 'skeleton' });
     expect(overlay()?.querySelectorAll('.frost__indicator--skeleton > span')).toHaveLength(3);
   });

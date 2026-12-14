@@ -2,7 +2,6 @@ import css from './style.css?inline';
 import { resolveTarget, type Target } from './target';
 
 export type Theme = 'material-circular' | 'material-linear' | 'skeleton' | 'spinner' | 'dots' | 'bar' | 'pulse';
-export type Glass = 'frost' | 'aurora' | 'fluted' | 'crystal' | 'mist' | 'smoked';
 export type Size = 'small' | 'medium' | 'large';
 
 export interface Options {
@@ -14,7 +13,6 @@ export interface Options {
   size?: Size;
   minHeight?: number | string;
   theme?: Theme;
-  glass?: Glass;
   render?: (target: HTMLElement) => HTMLElement | string;
   className?: string;
   timeout?: number;
@@ -95,7 +93,6 @@ function mount(el: HTMLElement, options: Options): () => void {
     'frost',
     fullPage && 'frost--page',
     'frost--' + (options.size ?? 'medium'),
-    'frost--glass-' + (options.glass ?? 'frost'),
     options.className,
   ].filter(Boolean).join(' ');
   overlay.setAttribute('role', 'status');
@@ -105,12 +102,18 @@ function mount(el: HTMLElement, options: Options): () => void {
   if (typeof custom === 'string') overlay.innerHTML = custom;
   else if (custom) overlay.append(custom);
   else {
-    overlay.append(createIndicator(doc, options.theme ?? 'material-circular'));
+    const theme = options.theme ?? 'material-circular';
+    const indicator = createIndicator(doc, theme);
+    const status = doc.createElement('span');
+    status.className = 'frost__status';
+    if (theme === 'material-linear') overlay.append(indicator);
+    else status.append(indicator);
     if (options.text) {
       const text = doc.createElement('span');
       text.textContent = options.text;
-      overlay.append(text);
+      status.append(text);
     }
+    if (status.hasChildNodes()) overlay.append(status);
   }
 
   const root = el.getRootNode() as Document | ShadowRoot;
@@ -179,9 +182,9 @@ function mount(el: HTMLElement, options: Options): () => void {
   if (!fullPage) {
     place();
     el.addEventListener('scroll', place, { passive: true });
-    if (options.minHeight === undefined && overlay.firstElementChild) {
-      const first = overlay.firstElementChild.getBoundingClientRect();
-      const last = overlay.lastElementChild!.getBoundingClientRect();
+    if (options.minHeight === undefined && overlay.lastElementChild) {
+      const last = overlay.lastElementChild.getBoundingClientRect();
+      const first = custom ? overlay.firstElementChild!.getBoundingClientRect() : last;
       const needed = Math.ceil(last.bottom - first.top) + 16;
       if (needed > 16 && needed > el.clientHeight) setStyle('min-height', needed + 'px');
     }
